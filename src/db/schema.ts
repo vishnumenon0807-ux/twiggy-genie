@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, text, integer, real, boolean, doublePrecision, index } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, text, integer, real, boolean, doublePrecision, index, uuid, timestamp } from "drizzle-orm/pg-core";
 
 export const vegType = pgEnum("veg_type", ["veg", "egg", "nonveg"]);
 
@@ -35,4 +35,37 @@ export const dishes = pgTable(
     rating: real("rating").notNull(),
   },
   (t) => [index("dishes_restaurant_idx").on(t.restaurantId)]
+);
+// ---------- Users and auth ----------
+
+export const diet = pgEnum("diet", ["veg", "eggetarian", "jain", "nonveg"]);
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  name: text("name").notNull(),
+  // Delivery address: free text plus coordinates used for the ETA
+  city: text("city").notNull(),
+  address: text("address").notNull(),
+  lat: doublePrecision("lat").notNull(),
+  lng: doublePrecision("lng").notNull(),
+  diet: diet("diet").notNull(),
+  allergens: text("allergens").array().notNull(),
+  defaultBudget: integer("default_budget").notNull(), // rupees
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Opaque bearer tokens. Only the SHA-256 hash is stored, so a DB leak
+// does not leak usable tokens.
+export const apiTokens = pgTable(
+  "api_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("api_tokens_user_idx").on(t.userId)]
 );
