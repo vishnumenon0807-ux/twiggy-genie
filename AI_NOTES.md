@@ -75,3 +75,8 @@ found while writing interview prep: concurrent signups with the same email gave 
   token (veg, peanut, Bengaluru): intent 1 search gave R085 at 272 and
   25 min, same as the offline test; R001 menu blocked Chettinad Chicken
   (non-veg) and Lemon Rice (peanut).
+
+  - 22 Dec: cart_items table (user_id + dish_id primary key, quantity 1-50
+  check). One table, no separate carts table: a user's cart is just their
+  rows. Seed changed to upsert (on conflict do update) so rerunning it
+  can't break carts that point at dishes.

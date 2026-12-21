@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { count } from "drizzle-orm";
+import { count, sql } from "drizzle-orm";
 import { db } from "../src/db";
 import { restaurants, dishes } from "../src/db/schema";
 
@@ -46,10 +46,8 @@ async function main() {
     throw new Error(`Unexpected counts: ${rawRestaurants.length} restaurants, ${rawDishes.length} dishes`);
   }
 
-  // Wipe and reload so the script can be run again safely
-  await db.delete(dishes);
-  await db.delete(restaurants);
-
+  // Upsert: insert new rows, update existing ones by id. Safe to rerun,
+  // and never deletes dishes that carts or orders point to.
   await db.insert(restaurants).values(
     rawRestaurants.map((r) => ({
       id: r.id,
@@ -64,7 +62,21 @@ async function main() {
       isOpen: r.is_open,
       priceBand: r.price_band,
     }))
-  );
+  ).onConflictDoUpdate({
+    target: restaurants.id,
+    set: {
+      name: sql`excluded.name`,
+      city: sql`excluded.city`,
+      cuisine: sql`excluded.cuisine`,
+      description: sql`excluded.description`,
+      lat: sql`excluded.lat`,
+      lng: sql`excluded.lng`,
+      rating: sql`excluded.rating`,
+      openHours: sql`excluded.open_hours`,
+      isOpen: sql`excluded.is_open`,
+      priceBand: sql`excluded.price_band`,
+    },
+  });
 
   // 3,000 rows in batches of 500 to keep each request small
   const BATCH = 500;
@@ -82,7 +94,20 @@ async function main() {
         prepMinutes: d.prep_minutes,
         rating: d.rating,
       }))
-    );
+    ).onConflictDoUpdate({
+      target: dishes.id,
+      set: {
+        restaurantId: sql`excluded.restaurant_id`,
+        name: sql`excluded.name`,
+        vegType: sql`excluded.veg_type`,
+        jainFriendly: sql`excluded.jain_friendly`,
+        spiceLevel: sql`excluded.spice_level`,
+        allergens: sql`excluded.allergens`,
+        price: sql`excluded.price`,
+        prepMinutes: sql`excluded.prep_minutes`,
+        rating: sql`excluded.rating`,
+      },
+    });
   }
 
   const [r] = await db.select({ n: count() }).from(restaurants);

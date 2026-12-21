@@ -1,4 +1,5 @@
-import { pgTable, pgEnum, text, integer, real, boolean, doublePrecision, index, uuid, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, text, integer, real, boolean, doublePrecision, index, uuid, timestamp, primaryKey, check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const vegType = pgEnum("veg_type", ["veg", "egg", "nonveg"]);
 
@@ -68,4 +69,21 @@ export const apiTokens = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (t) => [index("api_tokens_user_idx").on(t.userId)]
+);
+// ---------- Cart ----------
+
+// One cart per user, stored as its items. A user's cart can only hold
+// dishes from one restaurant; the cart service enforces that.
+export const cartItems = pgTable(
+  "cart_items",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    dishId: text("dish_id").notNull().references(() => dishes.id),
+    quantity: integer("quantity").notNull(),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.dishId] }), // same dish twice = one row, higher quantity
+    check("cart_items_quantity_range", sql`${t.quantity} between 1 and 50`),
+  ]
 );
