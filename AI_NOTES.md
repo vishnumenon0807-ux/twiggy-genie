@@ -14,3 +14,15 @@
   - intents 10 to 40 repeat the same 3 requests, so only 22 unique.
     Will run all 40 in the eval script.
   - "Spice House 7" in intent 6 doesn't exist.
+
+
+- 21 Dec: DB setup. wrote drizzle.config.ts, src/db/index.ts,
+  schema.ts and scripts/seed.ts; I set up Neon through Vercel, ran
+  generate, migrate and seed, and checked the tables in the Neon console
+  (R001 is Chaat Hub 1, 3000 dishes).
+  - Kept dataset ids (R001, D0001) as primary keys since their tests use them.
+  - spice_level has no 1-5 check because the data has 0s.
+  - Seed wipes and reloads so I can rerun it. Will need changing once
+    carts/orders reference dishes.
+  - Mistake: VS Code showed "Cannot find module './schema'" but tsc was fine,
+    was just the TS server being stale.
