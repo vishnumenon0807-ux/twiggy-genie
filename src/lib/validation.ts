@@ -38,6 +38,24 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+// Query strings arrive as text: accept "true"/"false" as booleans
+const boolish = z.preprocess((v) => (v === "true" ? true : v === "false" ? false : v), z.boolean());
+
+export const searchSchema = z.object({
+  query: z.string().trim().min(1).optional(), // matches restaurant name, cuisine or dish name
+  cuisine: z.string().trim().min(1).optional(),
+  vegOnly: boolish.optional(),
+  maxPrice: z.coerce.number().int().positive().optional(), // per dish, rupees
+  minRating: z.coerce.number().min(0).max(5).optional(),
+  maxEtaMinutes: z.coerce.number().int().positive().optional(),
+  minSpice: z.coerce.number().int().min(0).max(5).optional(),
+  maxSpice: z.coerce.number().int().min(0).max(5).optional(),
+  includeClosed: boolish.default(false),
+  sort: z.enum(["rating", "eta", "price"]).default("rating"),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});
+
+export type SearchFilters = z.infer<typeof searchSchema>;
 // Turn a Zod error into a short list the client can read
 export function issues(error: z.ZodError) {
   return error.issues.map((i) => ({ field: i.path.join("."), message: i.message }));

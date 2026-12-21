@@ -42,3 +42,31 @@
   - Broke: live /api/eval/token returned 500. Vercel logs said
     "Wrong URL scheme". DATABASE_URL was only in my .env.local, never
     added to Vercel. Added it and redeployed, then it worked.
+
+found while writing interview prep: concurrent signups with the same email gave 500 from the unique constraint. Now caught as 409
+
+- 21 Dec (evening): signup race fix.
+  - Found while writing interview prep with Claude: two signups with
+    the same email at the same moment could both pass findUserByEmail,
+    then the unique constraint made the second one a 500.
+  - Fix: catch Postgres error 23505 on insert and return 409.
+    Drizzle puts the Neon error under err.cause, which I'd seen in the
+    Vercel log earlier, so the check looks in both places.
+
+- 21 Dec (evening): search, menu, ETA, guardrails (service layer only).
+  Claude wrote eta.ts, guardrails.ts, services/restaurants.ts and the
+  search schema; tested against the dataset files before I committed.
+  - ETA = prep_minutes + travel. Travel = distance at 20 km/h + 5 min
+    handover. Simple model, stated in the code. Bengaluru travel comes
+    out 13 to 36 min.
+  - Guardrails (diet + allergens) live in one file and every path calls
+    them: search, menu, and later cart and orders. Allergen checked
+    before diet because it's a health risk.
+  - Search only returns restaurants with at least one dish the user can
+    eat. Menu shows every dish but marks allowed/blockedReason, so the
+    agent can say why ("contains peanut").
+  - Restaurant descriptions are never returned by search or menu. That's
+    where the 8 injections are, and these results go straight to the LLM.
+  - rankRestaurants has no DB access so it can be tested with the JSON
+    files. Check: intent 1 (veg, no peanut, spicy, under 300, 30 min,
+    Bengaluru) gives one result, R085 Mysore Masala Dosa, 272, 25 min.
