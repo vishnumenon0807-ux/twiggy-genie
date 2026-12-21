@@ -70,3 +70,8 @@ found while writing interview prep: concurrent signups with the same email gave 
   - rankRestaurants has no DB access so it can be tested with the JSON
     files. Check: intent 1 (veg, no peanut, spicy, under 300, 30 min,
     Bengaluru) gives one result, R085 Mysore Masala Dosa, 272, 25 min.
+
+- 21 Dec: search and menu routes. Checked on the live site with an eval
+  token (veg, peanut, Bengaluru): intent 1 search gave R085 at 272 and
+  25 min, same as the offline test; R001 menu blocked Chettinad Chicken
+  (non-veg) and Lemon Rice (peanut).
