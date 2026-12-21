@@ -1,22 +1,17 @@
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "@/lib/auth";
-import { addToCartSchema, issues } from "@/lib/validation";
-import { addToCart } from "@/lib/services/cart";
-import { errorResponse } from "@/lib/errors";
+import { getCart, clearCart } from "@/lib/services/cart";
 
-// POST /api/cart/items {"dishId":"D0001","quantity":1}
-export async function POST(req: Request) {
+// GET /api/cart: the signed-in user's cart
+export async function GET(req: Request) {
   const user = await getUserFromRequest(req);
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  return NextResponse.json(await getCart(user));
+}
 
-  const parsed = addToCartSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: "invalid_request", issues: issues(parsed.error) }, { status: 400 });
-  }
-
-  try {
-    return NextResponse.json(await addToCart(user, parsed.data.dishId, parsed.data.quantity));
-  } catch (err) {
-    return errorResponse(err);
-  }
+// DELETE /api/cart: empty the cart
+export async function DELETE(req: Request) {
+  const user = await getUserFromRequest(req);
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  return NextResponse.json(await clearCart(user));
 }

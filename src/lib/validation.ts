@@ -56,6 +56,16 @@ export const searchSchema = z.object({
 });
 
 export type SearchFilters = z.infer<typeof searchSchema>;
+
+export const addToCartSchema = z.object({
+  dishId: z.string().trim().min(1),
+  quantity: z.number().int().min(1).max(50).default(1),
+});
+
+export const setQuantitySchema = z.object({
+  quantity: z.number().int().min(0).max(50), // 0 removes the dish
+});
+
 // Turn a Zod error into a short list the client can read
 export function issues(error: z.ZodError) {
   return error.issues.map((i) => ({ field: i.path.join("."), message: i.message }));
