@@ -45,15 +45,20 @@ export async function issueToken(userId: string): Promise<string> {
 
 // Read the token from "Authorization: Bearer ..." (API and MCP clients)
 // or from the session cookie (the web app)
-function readToken(req: Request): string | null {
-  const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+function readToken(headers: Pick<Headers, "get">): string | null {
+  const bearer = headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (bearer) return bearer.trim();
-  const cookie = req.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`))?.[1];
+  const cookie = headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`))?.[1];
   return cookie ? decodeURIComponent(cookie) : null;
 }
 
-export async function getUserFromRequest(req: Request): Promise<User | null> {
-  const token = readToken(req);
+export function getUserFromRequest(req: Request): Promise<User | null> {
+  return getUserFromHeaders(req.headers);
+}
+
+// Pages have no Request object, only headers()
+export async function getUserFromHeaders(headers: Pick<Headers, "get">): Promise<User | null> {
+  const token = readToken(headers);
   if (!token) return null;
   const rows = await db
     .select({ user: users })
@@ -62,6 +67,12 @@ export async function getUserFromRequest(req: Request): Promise<User | null> {
     .where(and(eq(apiTokens.tokenHash, sha256(token)), gt(apiTokens.expiresAt, new Date())))
     .limit(1);
   return rows[0]?.user ?? null;
+}
+
+// Log out: delete the token, so a copied cookie stops working too
+export async function revokeToken(req: Request): Promise<void> {
+  const token = readToken(req.headers);
+  if (token) await db.delete(apiTokens).where(eq(apiTokens.tokenHash, sha256(token)));
 }
 
 // What we send back to clients: never the password hash
