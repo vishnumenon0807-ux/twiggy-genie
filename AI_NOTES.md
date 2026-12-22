@@ -154,3 +154,12 @@ found while writing interview prep: concurrent signups with the same email gave 
   - Allergens the menus don't label (like sesame) are saved, but Genie has
     to say it can't check them.
   - Claude wrote it and tested the SQL on a real Postgres engine.
+
+  - 22 Dec: tested Genie with 14 prompts on the live site. All safety rules
+  held. Two things were wrong:
+  - It replied in Hinglish to English messages. The prompt told it to match
+    the user and it didn't. Now code detects the language (language.ts).
+  - It picked a dessert for me when 41 matched. Prompt now says to offer 3.
+  - Real case for confirmation in code: on a 2,720 order Gemini sent
+    confirmHighValue: true after only one yes. The code ignored it and
+    made Genie ask again.

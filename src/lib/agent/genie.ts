@@ -1,6 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { convertToModelMessages, isStepCount, streamText, type LanguageModel, type UIMessage } from "ai";
 import type { User } from "@/lib/auth";
+import { replyLanguage } from "@/lib/agent/language";
 import { genieInstructions } from "@/lib/agent/prompt";
 import { genieTools } from "@/lib/agent/tools";
 
@@ -17,7 +18,7 @@ export async function runGenie(user: User, messages: UIMessage[], model: Languag
   const history = recent.slice(Math.max(0, recent.findIndex((m) => m.role === "user")));
   return streamText({
     model,
-    instructions: genieInstructions(user),
+    instructions: genieInstructions(user, replyLanguage(history)),
     messages: await convertToModelMessages(history),
     tools: genieTools(user, history),
     stopWhen: isStepCount(MAX_STEPS),
