@@ -173,3 +173,7 @@ found while writing interview prep: concurrent signups with the same email gave 
     - 22 Dec: landing page. I chose the theme: tomato red, slate instead of
   black, cream instead of white, Tailwind gradients. Claude drew hero.svg
   and wrote the page. Prices and dishes shown are real search results.
+
+  - 22 Dec: sign up and log in pages. Claude wrote them and tested the flow
+  in a browser with a local database. They use the API routes from day 1,
+  and a question typed on the landing page carries through to Genie.
