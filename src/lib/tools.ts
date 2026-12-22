@@ -4,6 +4,7 @@ import { ServiceError } from "@/lib/errors";
 import { searchSchema } from "@/lib/validation";
 import { searchRestaurants, getMenu } from "@/lib/services/restaurants";
 import { getCart, addToCart, setQuantity, removeFromCart, clearCart } from "@/lib/services/cart";
+import { addAllergies } from "@/lib/services/users";
 import { previewOrder, placeOrder, trackOrder, listOrders, cancelOrder } from "@/lib/services/orders";
 
 // Every tool is defined once here and used by both the MCP server (/mcp)
@@ -69,6 +70,16 @@ export const TOOLS: AppTool[] = [
       if (!menu) throw new ServiceError("restaurant_not_found", `No restaurant with id ${restaurantId}`, 404);
       return menu;
     },
+  }),
+    tool({
+    name: "add_allergy",
+    title: "Save an allergy to the user's profile",
+    description:
+      "Save one or more allergies to the user's profile. Call this BEFORE searching or adding dishes whenever the user mentions an allergy that is not already in their profile. From then on every tool blocks those dishes. It can only add allergies, never remove them. If notLabelledOnMenus is not empty, tell the user that menus do not list that allergen, so it cannot be checked.",
+    input: z.object({
+      allergens: z.array(z.string()).min(1).describe("Known ones: gluten, tree_nut, peanut, soy, dairy, egg, shellfish"),
+    }),
+    run: (user, { allergens }) => addAllergies(user, allergens),
   }),
   tool({
     name: "add_to_cart",

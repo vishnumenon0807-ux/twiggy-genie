@@ -133,3 +133,12 @@ found while writing interview prep: concurrent signups with the same email gave 
   - Problem: no Developer page in my Claude settings, and the usual
     %APPDATA%\Claude folder didn't exist. My install keeps its data under
     AppData\Local\Packages, so I created claude_desktop_config.json there.
+
+  - 22 Dec: Genie agent. Claude wrote it (Vercel AI SDK, Gemini). Uses the
+  same tools.ts as the MCP server.
+  - Ask vs act is in the prompt. Confirmation is in code: a preview can't
+    be placed in the turn that created it, and the above-2000 flag only
+    counts if an earlier turn asked for it.
+  - Meal slot (IST) goes into the prompt for time-of-day suggestions.
+  - Tested first with a mock model that tried to skip confirmation, then
+    by me with npm run chat on the live site.
