@@ -126,3 +126,10 @@ found while writing interview prep: concurrent signups with the same email gave 
   accepted GET, which opened an event stream that never closed and would
   hold a Vercel function open. Found by running real MCP clients against
   a local copy. Fixed: GET and DELETE return 405, POST only.
+
+  - 22 Dec: tested /mcp from Claude Desktop through mcp-remote, with an
+  eval token (veg, peanut, Bengaluru). Search for spicy, under 300,
+  30 min worked.
+  - Problem: no Developer page in my Claude settings, and the usual
+    %APPDATA%\Claude folder didn't exist. My install keeps its data under
+    AppData\Local\Packages, so I created claude_desktop_config.json there.
