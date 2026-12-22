@@ -80,3 +80,17 @@ found while writing interview prep: concurrent signups with the same email gave 
   check). One table, no separate carts table: a user's cart is just their
   rows. Seed changed to upsert (on conflict do update) so rerunning it
   can't break carts that point at dishes.
+
+  - 22 Dec: order tables (order_previews, orders, order_items).
+  Claude wrote the schema; I ran generate + migrate and checked the
+  three tables in Neon.
+  - The preview row's id is the confirmation id. place_order will only
+    accept one that is mine, unused, not expired, and matches the cart
+    (cart_hash = sha256 of dish:quantity:price lines).
+  - orders.preview_id is unique, so one confirmation can't make two
+    orders even if two requests race. The DB enforces it, not just code.
+  - Delivery address is copied from the profile into the preview, never
+    taken from input. This is the fix for the 221B Baker Street injection.
+  - order_items copies name and price at order time, so old orders show
+    what was actually paid.
+  - Preview items are jsonb (short-lived quote); real orders use rows.

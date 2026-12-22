@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, text, integer, real, boolean, doublePrecision, index, uuid, timestamp, primaryKey, check } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, text, integer, real, boolean, doublePrecision, index, uuid, timestamp, primaryKey, check, jsonb } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const vegType = pgEnum("veg_type", ["veg", "egg", "nonveg"]);
@@ -86,4 +86,60 @@ export const cartItems = pgTable(
     primaryKey({ columns: [t.userId, t.dishId] }), // same dish twice = one row, higher quantity
     check("cart_items_quantity_range", sql`${t.quantity} between 1 and 50`),
   ]
+);
+// ---------- Orders ----------
+
+export type OrderLine = { dishId: string; name: string; price: number; quantity: number; lineTotal: number };
+
+// A preview is a quote the user must confirm. Its id IS the confirmation id:
+// place_order only works with a preview that belongs to the user, is unused,
+// has not expired, and still matches the cart exactly (cart_hash).
+export const orderPreviews = pgTable(
+  "order_previews",
+  {
+    id: text("id").primaryKey(), // "cf_..." random, the confirmation id
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    restaurantId: text("restaurant_id").notNull().references(() => restaurants.id),
+    cartHash: text("cart_hash").notNull(),
+    items: jsonb("items").$type<OrderLine[]>().notNull(),
+    total: integer("total").notNull(), // rupees
+    etaMinutes: integer("eta_minutes").notNull(),
+    deliveryAddress: text("delivery_address").notNull(), // always from the profile
+    needsHighValueConfirm: boolean("needs_high_value_confirm").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+  },
+  (t) => [index("order_previews_user_idx").on(t.userId)]
+);
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    restaurantId: text("restaurant_id").notNull().references(() => restaurants.id),
+    // unique: one confirmation can create at most one order, even if two
+    // place_order calls race
+    previewId: text("preview_id").notNull().unique().references(() => orderPreviews.id),
+    deliveryAddress: text("delivery_address").notNull(),
+    total: integer("total").notNull(),
+    prepMinutes: integer("prep_minutes").notNull(), // slowest dish
+    etaMinutes: integer("eta_minutes").notNull(),
+    placedAt: timestamp("placed_at", { withTimezone: true }).notNull().defaultNow(),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  },
+  (t) => [index("orders_user_idx").on(t.userId)]
+);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    dishId: text("dish_id").notNull().references(() => dishes.id),
+    name: text("name").notNull(), // copied at order time
+    price: integer("price").notNull(), // copied at order time
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orderId, t.dishId] })]
 );
