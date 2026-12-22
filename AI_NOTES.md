@@ -94,3 +94,10 @@ found while writing interview prep: concurrent signups with the same email gave 
   - order_items copies name and price at order time, so old orders show
     what was actually paid.
   - Preview items are jsonb (short-lived quote); real orders use rows.
+
+  - 22 Dec: order service. Claude wrote order-status.ts and orders.ts.
+  Status is computed from placed_at (no background job): accepted +1 min,
+  preparing +2, out for delivery after the slowest dish's prep, delivered
+  at the ETA. Cancel only before preparing. place_order runs as one
+  transaction (db.batch): mark confirmation used, create order + items,
+  empty cart.

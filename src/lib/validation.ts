@@ -65,7 +65,10 @@ export const addToCartSchema = z.object({
 export const setQuantitySchema = z.object({
   quantity: z.number().int().min(0).max(50), // 0 removes the dish
 });
-
+export const placeOrderSchema = z.object({
+  confirmationId: z.string().trim().min(1),
+  confirmHighValue: z.boolean().default(false),
+});
 // Turn a Zod error into a short list the client can read
 export function issues(error: z.ZodError) {
   return error.issues.map((i) => ({ field: i.path.join("."), message: i.message }));
