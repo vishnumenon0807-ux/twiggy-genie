@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "@/db";
 import { cartItems, dishes, restaurants, orderPreviews, orders, orderItems, type OrderLine } from "@/db/schema";
 import { distanceKm, etaMinutes } from "@/lib/eta";
@@ -183,6 +184,8 @@ function describe(order: OrderRow, restaurantName: string, now = new Date()) {
 }
 
 export async function trackOrder(user: { id: string }, orderId: string) {
+    // Postgres throws on a malformed uuid; treat it as an unknown order
+  if (!z.uuid().safeParse(orderId).success) throw new ServiceError("order_not_found", "No such order for you", 404);
   const [row] = await db
     .select({ order: orders, restaurantName: restaurants.name })
     .from(orders)

@@ -163,3 +163,9 @@ found while writing interview prep: concurrent signups with the same email gave 
   - Real case for confirmation in code: on a 2,720 order Gemini sent
     confirmHighValue: true after only one yes. The code ignored it and
     made Genie ask again.
+
+    - 22 Dec: MCP output schemas. Claude had missed that the brief asks for
+  input AND output schemas. Added tool-outputs.ts for all 13 tools.
+  - Testing it found a bug: a bad order id returned our raw SQL to the
+    MCP client. Bad ids now give order_not_found, and any unexpected error
+    is logged on the server and shown as internal_error.

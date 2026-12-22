@@ -161,8 +161,9 @@ export const TOOLS: AppTool[] = [
 
 export type ToolResult = Record<string, unknown> & { error?: string };
 
-// Run a tool and turn expected failures into data the caller (MCP client
-// or Genie) can read and act on. Unexpected errors still throw.
+// Run a tool and turn failures into data the caller (MCP client or Genie)
+// can read and act on. Unexpected errors are logged on the server and hidden
+// from the caller, because a raw database error contains our SQL.
 export async function runTool(t: AppTool, user: User, raw: unknown): Promise<ToolResult> {
   try {
     return (await t.run(user, raw)) as ToolResult;
@@ -171,6 +172,7 @@ export async function runTool(t: AppTool, user: User, raw: unknown): Promise<Too
     if (err instanceof z.ZodError) {
       return { error: "invalid_input", issues: err.issues.map((i) => `${i.path.join(".")}: ${i.message}`) };
     }
-    throw err;
+    console.error(`tool ${t.name} failed`, err);
+    return { error: "internal_error", message: "Something went wrong on our side. Please try again." };
   }
 }
