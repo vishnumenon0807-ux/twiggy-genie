@@ -21,6 +21,11 @@ export async function POST(req: Request) {
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
+      // Token use for this reply, so the eval script can work out the cost
+      messageMetadata: ({ part }) =>
+        part.type === "finish"
+          ? { inputTokens: part.totalUsage.inputTokens, outputTokens: part.totalUsage.outputTokens }
+          : undefined,
       onError: (err) => {
         console.error("genie error", err); // full detail in the Vercel logs only
         const text = err instanceof Error ? err.message : String(err);

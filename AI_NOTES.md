@@ -177,3 +177,12 @@ found while writing interview prep: concurrent signups with the same email gave 
   - 22 Dec: sign up and log in pages. Claude wrote them and tested the flow
   in a browser with a local database. They use the API routes from day 1,
   and a question typed on the landing page carries through to Genie.
+
+  - 22 Dec: log out and the Genie chat page. Claude wrote them and tested the
+  flow in a browser with a scripted model. Testing found two bugs: Next.js
+  refused to read the clock while preparing the page (fixed with io()), and
+  React's double mount in development cancelled the first message.
+
+- 22 Dec: live order tracking over server-sent events. Claude wrote it and
+  tested it at 30x speed, including a reconnect and a late cancel. The live
+  site runs at 4x (ORDER_SIM_SPEED) so a delivery can be watched.
