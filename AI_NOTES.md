@@ -101,3 +101,17 @@ found while writing interview prep: concurrent signups with the same email gave 
   at the ETA. Cancel only before preparing. place_order runs as one
   transaction (db.batch): mark confirmation used, create order + items,
   empty cart.
+
+  - 22 Dec: API testing with Postman. Claude generated a Postman collection
+  (postman/twiggy-genie.postman_collection.json) with 27 requests and
+  test scripts; I imported it and ran the whole collection against the
+  live site in the Postman Runner. All tests passed.
+  - Request 1 creates a fresh eval user and saves the token; later
+    requests save confirmationId and orderId as collection variables, so
+    the run is repeatable.
+  - Covers: auth (401 without token), search (intent 1 gives only R085),
+    menu blocking, cart refusals (peanut, non-veg, closed restaurant,
+    other city), order flow (fake confirmation, cart_changed after edit,
+    place, confirmation_used on reuse, cart emptied, track, cancel) and
+    the above-2000 second confirmation.
+  - Can also run from the terminal: npx newman run postman/twiggy-genie.postman_collection.json
