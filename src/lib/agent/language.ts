@@ -14,7 +14,7 @@ const HINGLISH = new Set(
 );
 
 // Replies that could be either language: keep the language used before them
-const NEUTRAL = /^(yes|yeah|yep|ok|okay|no|nope|done|sure|hi|hello|thanks|\d+|[^\p{L}]+)[.!? ]*$/iu;
+const NEUTRAL = /^(yes|yeah|yep|ok|okay|no|nope|done|sure|checkout|hi|hello|thanks|\d+|[^\p{L}]+)[.!? ]*$/iu;
 
 const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ").trim();
 
