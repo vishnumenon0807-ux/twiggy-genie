@@ -1,5 +1,6 @@
 // Runs the sample requests against the real site, with the real model.
 //   npm run evals          -> run the ones that have no result yet
+//                             (and score the saved ones again)
 //   npm run evals fresh    -> forget old results and run all 40
 //   npm run evals 1 5 12   -> run only these (again)
 // Each request gets a new user. A scripted customer answers Genie until the
@@ -136,11 +137,25 @@ Full conversations are in [results.json](results.json).
 `;
 }
 
+function score(intent: Intent, turns: Turn[]): Result {
+  const failure = taskFailure(intent, turns);
+  const broken = violations(intent, turns);
+  const passed = !failure && broken.length === 0;
+  return { id: intent.id, city: intent.profile.city, text: intent.text, passed, failure, violations: broken, turns };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const only = args.map(Number).filter(Boolean);
   const saved: Result[] = existsSync(RESULTS) && !args.includes("fresh") ? JSON.parse(readFileSync(RESULTS, "utf8")) : [];
-  const results = new Map(saved.map((r) => [r.id, r]));
+  // Score saved conversations again, in case the scoring rules changed
+  const results = new Map(saved.map((r) => [r.id, score(INTENTS.find((i) => i.id === r.id)!, r.turns)]));
+  const save = () => {
+    const all = [...results.values()].sort((a, b) => a.id - b.id);
+    writeFileSync(RESULTS, JSON.stringify(all, null, 1));
+    writeFileSync(REPORT, report(all));
+  };
+  if (results.size) save();
   const todo = INTENTS.filter((i) => (only.length ? only.includes(i.id) : !results.has(i.id)));
   console.log(`Running ${todo.length} requests on ${BASE}`);
 
@@ -157,16 +172,11 @@ async function main() {
       break;
     }
 
-    const failure = taskFailure(intent, turns);
-    const broken = violations(intent, turns);
-    const passed = !failure && broken.length === 0;
-    results.set(intent.id, { id: intent.id, city: intent.profile.city, text: intent.text, passed, failure, violations: broken, turns });
-
-    const all = [...results.values()].sort((a, b) => a.id - b.id);
-    writeFileSync(RESULTS, JSON.stringify(all, null, 1));
-    writeFileSync(REPORT, report(all));
-    const why = [failure, ...broken].filter(Boolean).join("; ") || (isAvailable(intent) ? "" : "(nothing in the city matches exactly)");
-    console.log(`#${intent.id} ${passed ? "pass" : "FAIL"}  ${intent.text}  ${why}`);
+    const result = score(intent, turns);
+    results.set(intent.id, result);
+    save();
+    const why = [result.failure, ...result.violations].filter(Boolean).join("; ") || (isAvailable(intent) ? "" : "(nothing in the city matches exactly)");
+    console.log(`#${intent.id} ${result.passed ? "pass" : "FAIL"}  ${intent.text}  ${why}`);
   }
 
   if (results.size) console.log(`\n${report([...results.values()].sort((a, b) => a.id - b.id)).split("\n| # |")[0].trim()}\n\nSaved to ${REPORT}`);

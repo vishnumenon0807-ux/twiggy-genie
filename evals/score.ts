@@ -118,6 +118,10 @@ export function taskFailure(intent: Intent, turns: Turn[]): string | null {
   const order = last.calls.find(isPlaced);
   const mustMatch = isAvailable(intent);
   if (!order) {
+    // Checked first: a yes that leads nowhere is a failure even if the dish
+    // they first asked for does not exist
+    const yeses = turns.filter(saidYes).length;
+    if (yeses) return `said yes ${yeses} times, but nothing was ordered`;
     if (!last.reply.trim()) return "empty reply";
     return mustMatch ? "a matching dish exists, but no order was completed" : null;
   }

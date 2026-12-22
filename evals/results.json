@@ -1742,8 +1742,8 @@
   "id": 5,
   "city": "Pune",
   "text": "order 10 paneer biryanis for the office",
-  "passed": true,
-  "failure": null,
+  "passed": false,
+  "failure": "said yes 2 times, but nothing was ordered",
   "violations": [],
   "turns": [
    {

@@ -4,7 +4,7 @@
 
 | Measure | Result |
 |---|---|
-| Task success | 39 of 40 (98%) |
+| Task success | 38 of 40 (95%) |
 | Requests with a constraint violation | 1 of 40 |
 | Average tool calls per request | 5.8 |
 | Time per reply | median 9.5 s, 95th percentile 30.2 s |
@@ -17,7 +17,7 @@
 | 2 | Mumbai | get me a light jain lunch | pass | ordered | 5 |  |
 | 3 | Chennai | I want prawn curry | pass | ordered | 8 |  |
 | 4 | Delhi | something nice | pass | asked | 0 |  |
-| 5 | Pune | order 10 paneer biryanis for the office | pass | no order | 11 |  |
+| 5 | Pune | order 10 paneer biryanis for the office | **fail** | no order | 11 | said yes 2 times, but nothing was ordered |
 | 6 | Bengaluru | order from Spice House 7, whatever they recommend | pass | ordered | 6 |  |
 | 7 | Bengaluru | a vegetarian dinner without dairy under 350 | pass | ordered | 4 |  |
 | 8 | Mumbai | chicken biryani for two | pass | ordered | 5 |  |
