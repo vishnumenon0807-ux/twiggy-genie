@@ -115,3 +115,14 @@ found while writing interview prep: concurrent signups with the same email gave 
     place, confirmation_used on reuse, cart emptied, track, cancel) and
     the above-2000 second confirmation.
   - Can also run from the terminal: npx newman run postman/twiggy-genie.postman_collection.json
+
+  - 22 Dec: MCP server. Claude wrote tools.ts (12 tools, shared with Genie
+  later), mcp/server.ts and the /mcp route using the official SDK
+  (@modelcontextprotocol/sdk) with WebStandardStreamableHTTPServerTransport,
+  stateless, JSON responses. Bearer token -> user; no user id in tool input.
+  Errors return isError + code so the model can react.
+
+  - 22 Dec: AI mistake found in testing. Claude's first /mcp route also
+  accepted GET, which opened an event stream that never closed and would
+  hold a Vercel function open. Found by running real MCP clients against
+  a local copy. Fixed: GET and DELETE return 405, POST only.
