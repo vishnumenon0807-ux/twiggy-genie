@@ -36,3 +36,8 @@ export function statusAt(
 export function canCancel(status: OrderStatus): boolean {
   return status === "PLACED" || status === "ACCEPTED";
 }
+
+// Nothing more will happen to this order
+export function isFinished(status: OrderStatus): boolean {
+  return status === "DELIVERED" || status === "CANCELLED";
+}

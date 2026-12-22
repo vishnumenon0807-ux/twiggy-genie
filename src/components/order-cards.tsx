@@ -1,4 +1,4 @@
-import { clock, rupees } from "@/lib/agent/trace";
+import { rupees } from "@/lib/agent/trace";
 
 export type Preview = {
   confirmationId: string;
@@ -7,14 +7,6 @@ export type Preview = {
   total: number;
   etaMinutes: number;
   deliveryAddress: string;
-};
-
-export type PlacedOrder = {
-  orderId: string;
-  restaurant: { name: string };
-  total: number;
-  deliveryAddress: string;
-  expectedDeliveryAt: string;
 };
 
 // The bill. The button only sends "Yes" as a normal chat message: the
@@ -46,20 +38,6 @@ export function PreviewCard({ preview, secondYes, onConfirm }: { preview: Previe
       >
         {secondYes ? `Yes, I'm sure, order for ${rupees(preview.total)}` : `Yes, order for ${rupees(preview.total)}`}
       </button>
-    </section>
-  );
-}
-
-export function PlacedCard({ order }: { order: PlacedOrder }) {
-  return (
-    <section aria-label="Order placed" className="rounded-2xl bg-linear-to-br from-slate-soft to-slate-deep p-5 text-milk">
-      <h3 className="font-display text-xl font-bold">Order placed</h3>
-      <p className="mt-1">
-        {order.restaurant.name}, {rupees(order.total)}
-      </p>
-      <p className="mt-3 text-sm text-mustard-pale">
-        Arriving around {clock(order.expectedDeliveryAt)} at {order.deliveryAddress}
-      </p>
     </section>
   );
 }

@@ -6,7 +6,9 @@ import { Suspense } from "react";
 import { GenieChat } from "@/components/genie-chat";
 import { mealSlot } from "@/lib/agent/prompt";
 import { getUserFromHeaders } from "@/lib/auth";
+import { isFinished } from "@/lib/order-status";
 import { getCart } from "@/lib/services/cart";
+import { listOrders } from "@/lib/services/orders";
 
 export const metadata: Metadata = { title: "Genie | Twiggy Genie" };
 
@@ -38,10 +40,15 @@ async function Genie({ searchParams }: Pick<PageProps<"/genie">, "searchParams">
   const user = await getUserFromHeaders(await headers());
   if (!user) redirect(question ? `/signup?q=${encodeURIComponent(question)}` : "/signup");
 
+  const [cart, orders] = await Promise.all([getCart(user), listOrders(user)]);
+  const onItsWay = orders.find((o) => !isFinished(o.status)); // newest first
+
   return (
     <GenieChat
       profile={{ name: user.name, city: user.city, diet: DIETS[user.diet], allergens: user.allergens, defaultBudget: user.defaultBudget }}
-      initialCart={await getCart(user)}
+      initialCart={cart}
+      // as JSON, so its dates are strings like the ones in later updates
+      initialOrder={onItsWay && JSON.parse(JSON.stringify(onItsWay))}
       ideas={IDEAS[mealSlot().meal]}
       firstMessage={question || undefined}
     />

@@ -6,9 +6,10 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, type UIMessage } from "ai";
 import Markdown from "react-markdown";
 import { CartPanel, type Cart } from "@/components/cart-panel";
-import { PlacedCard, PreviewCard, type PlacedOrder, type Preview } from "@/components/order-cards";
+import { LiveOrderCard, STATUS_TEXT, type LiveOrder } from "@/components/live-order";
+import { PreviewCard, type Preview } from "@/components/order-cards";
 import { ToolStep } from "@/components/tool-step";
-import { CART_TOOLS, rupees } from "@/lib/agent/trace";
+import { CART_TOOLS, clock, rupees } from "@/lib/agent/trace";
 
 export type Profile = { name: string; city: string; diet: string; allergens: string[]; defaultBudget: number };
 
@@ -23,9 +24,13 @@ function toolResults(messages: UIMessage[]) {
     .map((p) => ({ name: getToolName(p), output: p.output as Record<string, unknown> }));
 }
 
-export function GenieChat({ profile, initialCart, ideas, firstMessage }: { profile: Profile; initialCart: Cart; ideas: string[]; firstMessage?: string }) {
+type Props = { profile: Profile; initialCart: Cart; initialOrder?: LiveOrder; ideas: string[]; firstMessage?: string };
+
+export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMessage }: Props) {
   const router = useRouter();
   const [cart, setCart] = useState(initialCart);
+  const [earlierOrder] = useState(initialOrder); // still on its way when the page opened
+  const [latestOrder, setLatestOrder] = useState(initialOrder);
   const [cartOpen, setCartOpen] = useState(false); // phones only
   const { messages, sendMessage, regenerate, status, error } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
@@ -115,9 +120,10 @@ export function GenieChat({ profile, initialCart, ideas, firstMessage }: { profi
         <main className="flex min-h-0 min-w-0 flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-6 px-5 py-8">
+              {earlierOrder && <LiveOrderCard order={earlierOrder} onUpdate={setLatestOrder} />}
               {messages.length === 0 && !firstMessage && <Welcome name={profile.name} ideas={ideas} onPick={send} />}
               {messages.map((m) => (
-                <Message key={m.id} message={m}>
+                <Message key={m.id} message={m} onOrderUpdate={setLatestOrder}>
                   {confirmable && m === messages.at(-1) && (
                     <PreviewCard preview={confirmable} secondYes={secondYes} onConfirm={() => send("Yes")} />
                   )}
@@ -135,6 +141,12 @@ export function GenieChat({ profile, initialCart, ideas, firstMessage }: { profi
               <div ref={end} />
             </div>
           </div>
+
+          {latestOrder && latestOrder.status !== "DELIVERED" && latestOrder.status !== "CANCELLED" && (
+            <p className="border-t border-line bg-mustard-pale px-5 py-2.5 text-center text-sm font-medium">
+              {latestOrder.restaurant.name}: {STATUS_TEXT[latestOrder.status].toLowerCase()}, arriving around {clock(latestOrder.expectedDeliveryAt)}
+            </p>
+          )}
 
           {cart.itemCount > 0 && (
             <div className="border-t border-line bg-milk px-5 py-3 lg:hidden">
@@ -179,8 +191,16 @@ function Welcome({ name, ideas, onPick }: { name: string; ideas: string[]; onPic
   );
 }
 
-// Text, tool calls and the placed order, in the order they happened
-function Message({ message, children }: { message: UIMessage; children?: React.ReactNode }) {
+// Text, tool calls and the live order, in the order they happened
+function Message({
+  message,
+  onOrderUpdate,
+  children,
+}: {
+  message: UIMessage;
+  onOrderUpdate: (order: LiveOrder) => void;
+  children?: React.ReactNode;
+}) {
   if (message.role === "user") {
     return (
       <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-slate-deep px-4 py-2.5 whitespace-pre-wrap text-milk">
@@ -225,7 +245,7 @@ function Message({ message, children }: { message: UIMessage; children?: React.R
           </div>
         )
       )}
-      {placed && <PlacedCard order={placed.output as unknown as PlacedOrder} />}
+      {placed && <LiveOrderCard order={placed.output as unknown as LiveOrder} onUpdate={onOrderUpdate} />}
       {children}
     </div>
   );
