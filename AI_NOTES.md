@@ -186,3 +186,8 @@ found while writing interview prep: concurrent signups with the same email gave 
 - 22 Dec: live order tracking over server-sent events. Claude wrote it and
   tested it at 30x speed, including a reconnect and a late cancel. The live
   site runs at 4x (ORDER_SIM_SPEED) so a delivery can be watched.
+
+  - 22 Dec: eval script. Claude wrote it. It runs the 40 sample requests on
+  the live site with a scripted customer and checks the results against the
+  dataset files. Checked the scorer with bad conversations first (allergen,
+  over budget, no yes, changed address) to make sure it catches them.
