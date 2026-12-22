@@ -142,3 +142,15 @@ found while writing interview prep: concurrent signups with the same email gave 
   - Meal slot (IST) goes into the prompt for time-of-day suggestions.
   - Tested first with a mock model that tried to skip confirmation, then
     by me with npm run chat on the live site.
+
+    - 22 Dec: allergy gap in Genie, found by asking a question. The chat was
+  working, and I asked how it knows my allergens. Answer: they come from
+  the saved profile. That showed a gap: an allergy typed in the chat ("I'm
+  also allergic to soy") was only handled by the prompt, not by code.
+  - Fix: add_allergy tool. It saves the allergy to the user's profile, so
+    search, cart and preview all block it from then on. That makes 13 tools.
+  - It can only add allergies, never remove them, so nobody can talk Genie
+    out of one.
+  - Allergens the menus don't label (like sesame) are saved, but Genie has
+    to say it can't check them.
+  - Claude wrote it and tested the SQL on a real Postgres engine.
