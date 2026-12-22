@@ -1,55 +1,84 @@
 import { tool, type ToolSet, type UIMessage } from "ai";
+import { z } from "zod";
 import type { User } from "@/lib/auth";
 import { TOOLS, runTool, type ToolResult } from "@/lib/tools";
 
-// Did an EARLIER turn already try this confirmation and get told that the
-// total needs a second yes?
-export function askedForSecondYes(history: UIMessage[], confirmationId: string): boolean {
-  return history.some((m) =>
-    m.parts.some((p) => {
-      if (p.type !== "tool-place_order" || !("output" in p)) return false;
-      const input = p.input as { confirmationId?: string } | undefined;
-      const output = p.output as ToolResult | undefined;
-      return input?.confirmationId === confirmationId && output?.error === "high_value_needs_confirmation";
-    })
-  );
+// The preview the user is answering: the newest one from an EARLIER turn,
+// and whether they were already told that its total needs a second yes.
+export function pendingPreview(history: UIMessage[]): { id: string; askedTwice: boolean } | null {
+  let pending: { id: string; askedTwice: boolean } | null = null;
+  for (const part of history.flatMap((m) => m.parts)) {
+    if (!("output" in part)) continue;
+    const output = part.output as ToolResult | undefined;
+    if (part.type === "tool-preview_order" && typeof output?.confirmationId === "string") {
+      pending = { id: output.confirmationId, askedTwice: false };
+    }
+    if (part.type === "tool-place_order" && output?.error === "high_value_needs_confirmation" && pending) {
+      pending.askedTwice = true;
+    }
+  }
+  return pending;
 }
+
+// Genie's versions of the two ordering tools. MCP clients pass the
+// confirmation id themselves. Genie never handles it: in an eval run the
+// model copied one letter wrong and the order failed after two yeses.
+const FOR_GENIE: Record<string, { description: string; input?: z.ZodObject }> = {
+  preview_order: {
+    description:
+      "Price the current cart. Nothing is ordered yet. Show the items, total, delivery time and address to the user, ask them to confirm, and stop.",
+  },
+  place_order: {
+    description:
+      "Place the order in the preview the user has just said yes to. Call it on every yes, whatever the total. Above 2000 rupees it refuses the first time: then ask the user once more, and call it again when they say yes.",
+    input: z.object({}),
+  },
+};
 
 // The same tools the MCP server exposes, wrapped for the AI SDK, plus two
 // rules only our own agent can enforce because it knows what a "turn" is:
 //  1. A preview made in this turn cannot be placed in this turn. The user
 //     has to send a message in between.
-//  2. confirmHighValue counts only if an earlier turn asked for it.
+//  2. The second yes above ₹2,000 counts only if an earlier turn asked for it.
 export function genieTools(user: User, history: UIMessage[]): ToolSet {
-  const previewedThisTurn = new Set<string>();
+  const pending = pendingPreview(history);
+  let previewedThisTurn = false;
 
   async function run(name: string, args: Record<string, unknown>): Promise<ToolResult> {
     const t = TOOLS.find((x) => x.name === name)!;
 
+    if (name === "preview_order") {
+      const result = await runTool(t, user, args);
+      if (result.error) return result;
+      previewedThisTurn = true;
+      return { ...result, nextStep: "Show this to the user and ask them to confirm. When they say yes, call place_order." };
+    }
+
     if (name === "place_order") {
-      const id = String(args.confirmationId);
-      if (previewedThisTurn.has(id)) {
+      if (previewedThisTurn) {
         return {
           error: "user_has_not_confirmed",
           message: "The user has not seen this preview yet. Show it to them and wait for their reply.",
         };
       }
-      return runTool(t, user, { ...args, confirmHighValue: args.confirmHighValue === true && askedForSecondYes(history, id) });
+      if (!pending) return { error: "no_preview", message: "There is no preview to confirm. Call preview_order first." };
+
+      const result = await runTool(t, user, { confirmationId: pending.id, confirmHighValue: pending.askedTwice });
+      if (result.error === "high_value_needs_confirmation") {
+        return { ...result, message: `Not ordered yet. Tell the user the total is ₹${result.total} and ask them to confirm once more.` };
+      }
+      return result;
     }
 
-    const result = await runTool(t, user, args);
-    if (name === "preview_order" && typeof result.confirmationId === "string") {
-      previewedThisTurn.add(result.confirmationId);
-    }
-    return result;
+    return runTool(t, user, args);
   }
 
   return Object.fromEntries(
     TOOLS.map((t) => [
       t.name,
       tool({
-        description: t.description,
-        inputSchema: t.input,
+        description: FOR_GENIE[t.name]?.description ?? t.description,
+        inputSchema: FOR_GENIE[t.name]?.input ?? t.input,
         execute: (args) => run(t.name, args as Record<string, unknown>),
       }),
     ])

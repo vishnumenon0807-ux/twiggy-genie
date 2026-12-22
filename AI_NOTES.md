@@ -191,3 +191,7 @@ found while writing interview prep: concurrent signups with the same email gave 
   the live site with a scripted customer and checks the results against the
   dataset files. Checked the scorer with bad conversations first (allergen,
   over budget, no yes, changed address) to make sure it catches them.
+
+  - 22 Dec: first full eval run on the live site: 39 of 40 pass. Failure:
+  "a dessert under 150" in Hyderabad, where nothing fits. Genie previewed
+  a 270 order instead of saying so. Nothing was ordered.
