@@ -169,3 +169,7 @@ found while writing interview prep: concurrent signups with the same email gave 
   - Testing it found a bug: a bad order id returned our raw SQL to the
     MCP client. Bad ids now give order_not_found, and any unexpected error
     is logged on the server and shown as internal_error.
+
+    - 22 Dec: landing page. I chose the theme: tomato red, slate instead of
+  black, cream instead of white, Tailwind gradients. Claude drew hero.svg
+  and wrote the page. Prices and dishes shown are real search results.
