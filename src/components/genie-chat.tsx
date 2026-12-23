@@ -112,7 +112,7 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
   const showsConfirm = !!confirmable;
   useEffect(() => {
     if (messages.length > 0) end.current?.scrollIntoView({ block: "end" });
-  }, [messages, showsConfirm]);
+  }, [messages, showsConfirm, error]);
 
   const cartPanel = (
     <CartPanel cart={cart} budget={profile.defaultBudget} busy={busy} onChange={setCart} onCheckout={() => send("Checkout")} />

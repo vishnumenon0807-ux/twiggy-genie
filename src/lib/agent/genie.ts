@@ -9,7 +9,7 @@ import { genieTools } from "@/lib/agent/tools";
 export const GENIE_MODEL = process.env.GENIE_MODEL ?? "gemini-3.5-flash-lite";
 
 const MAX_STEPS = 12; // model calls per user message, so a loop cannot run forever
-const MAX_HISTORY = 30; // messages sent to the model
+export const MAX_HISTORY = 30; // messages sent to the model
 
 export async function runGenie(user: User, messages: UIMessage[], model: LanguageModel = google(GENIE_MODEL)) {
   // Keep the latest messages, starting at a user message: Gemini rejects a

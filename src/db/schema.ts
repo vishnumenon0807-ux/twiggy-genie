@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, text, integer, real, boolean, doublePrecision, index, uuid, timestamp, primaryKey, check, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, text, integer, real, boolean, date, doublePrecision, index, uuid, timestamp, primaryKey, check, jsonb } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const vegType = pgEnum("veg_type", ["veg", "egg", "nonveg"]);
@@ -142,4 +142,17 @@ export const orderItems = pgTable(
     quantity: integer("quantity").notNull(),
   },
   (t) => [primaryKey({ columns: [t.orderId, t.dishId] })]
+);
+// ---------- Chat usage ----------
+
+// How many chat messages were sent on each day (Indian time). One row per
+// user, plus one row called "everyone" for the whole app.
+export const chatUsage = pgTable(
+  "chat_usage",
+  {
+    day: date("day").notNull(),
+    who: text("who").notNull(), // a user id, or "everyone"
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.who] })]
 );

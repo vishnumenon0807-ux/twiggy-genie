@@ -1,6 +1,7 @@
 import { createUIMessageStreamResponse, toUIMessageStream, type UIMessage } from "ai";
 import { getUserFromRequest } from "@/lib/auth";
-import { runGenie } from "@/lib/agent/genie";
+import { MAX_HISTORY, runGenie } from "@/lib/agent/genie";
+import { chatRefusal } from "@/lib/chat-limit";
 
 export const maxDuration = 60; // seconds; one reply can need several model calls
 
@@ -15,6 +16,10 @@ export async function POST(req: Request) {
   if (!Array.isArray(messages) || messages.length === 0 || !messages.every((m) => Array.isArray(m?.parts))) {
     return Response.json({ error: "invalid_request", message: "Send a non-empty messages array" }, { status: 400 });
   }
+
+  // Plain text, because the chat shows this sentence to the user as it is
+  const refusal = await chatRefusal(user.id, messages.slice(-MAX_HISTORY));
+  if (refusal) return new Response(refusal, { status: 429 });
 
   const result = await runGenie(user, messages);
 

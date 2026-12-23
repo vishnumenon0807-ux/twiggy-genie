@@ -241,3 +241,8 @@ found while writing interview prep: concurrent signups with the same email gave 
   - 23 Dec: I asked for a logo and a better top bar. Claude drew a genie
   lamp with a serving dome as its lid, and gave the bar an awning edge
   with my city, diet and allergies in it.
+
+  - 23 Dec: I asked if we need Redis and rate limiting. We skipped Redis,
+  since Postgres is enough at this size. Claude wrote daily chat limits
+  (50 per user, 500 for the app), counted in one SQL statement so two
+  messages at once cannot both take the last place.
