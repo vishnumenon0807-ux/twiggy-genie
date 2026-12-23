@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
+// Heights of the sound wave bars next to the mic, in percent
+const WAVE = [30, 55, 80, 45, 100, 65, 35, 75, 50, 90, 40, 60, 25];
+
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 
 export default function Home() {
@@ -91,12 +94,34 @@ export default function Home() {
             <p className="mt-5">Above ₹2,000, Genie asks a second time.</p>
           </section>
 
-          <section className="rounded-3xl border border-line bg-milk p-8 md:col-span-3">
+          <section className="rounded-3xl border border-line bg-milk p-8 md:col-span-2">
             <h3 className="font-display text-2xl font-bold">English ya Hinglish, dono chalega</h3>
             <p className="mt-2 text-muted">Ask for &ldquo;kuch meetha under 150&rdquo; and Genie answers the same way.</p>
           </section>
 
-          <section className="rounded-3xl bg-linear-to-r from-tomato-deep to-tomato p-8 text-milk md:col-span-3">
+          <section className="flex flex-col justify-between gap-8 rounded-3xl bg-linear-to-tr from-tomato-deep to-tomato p-8 text-milk sm:flex-row sm:items-center md:col-span-4">
+            <div className="max-w-sm">
+              <h3 className="font-display text-2xl font-bold">Hands full? Just talk</h3>
+              <p className="mt-2 font-medium">
+                Tap the mic and order in English or Hindi. Genie reads its answer aloud, and you tap once to confirm.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-4" aria-hidden="true">
+              <span className="flex size-16 items-center justify-center rounded-2xl bg-mustard text-slate-deep">
+                <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </span>
+              <span className="flex h-14 items-center gap-1">
+                {WAVE.map((height, i) => (
+                  <span key={i} className="w-1 rounded-full bg-mustard-pale" style={{ height: `${height}%` }} />
+                ))}
+              </span>
+            </div>
+          </section>
+
+          <section className="rounded-3xl bg-linear-to-r from-slate-deep to-slate-soft p-8 text-milk md:col-span-6">
             <h3 className="font-display text-2xl font-bold">Order from Claude too</h3>
             <p className="mt-2 font-medium">Connect Twiggy to Claude Desktop and use the same menu, cart and safety checks there.</p>
           </section>
