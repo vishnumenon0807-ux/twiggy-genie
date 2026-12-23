@@ -22,7 +22,8 @@ const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === "text" ? p.text 
 // kept answering English messages in Hinglish, so code decides and the
 // prompt just states the answer.
 export function replyLanguage(messages: UIMessage[]): string {
-  const said = messages.filter((m) => m.role === "user").map(textOf).reverse();
+  const typed = messages.filter((m) => m.role === "user" && !(m.metadata as { picked?: boolean } | undefined)?.picked);
+  const said = typed.map(textOf).reverse();
   const text = said.find((t) => t && !NEUTRAL.test(t)) ?? "";
 
   if (/\p{Script=Devanagari}/u.test(text)) return "Hindi, written in Devanagari script";

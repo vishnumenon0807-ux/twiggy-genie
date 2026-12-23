@@ -3,28 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, getToolName, isToolUIPart, type UIMessage } from "ai";
-import Markdown from "react-markdown";
+import { DefaultChatTransport } from "ai";
 import { CartPanel, type Cart } from "@/components/cart-panel";
 import { Composer } from "@/components/composer";
+import type { Pick } from "@/components/dish-picks";
 import { LiveOrderCard, STATUS_TEXT, type LiveOrder } from "@/components/live-order";
-import { PreviewCard, type Preview } from "@/components/order-cards";
-import { ToolStep } from "@/components/tool-step";
+import { Message, textOf, Thinking, toolResults } from "@/components/message";
+import type { Preview } from "@/components/order-cards";
 import { readAloud } from "@/components/voice";
+import { Welcome } from "@/components/welcome";
 import { CART_TOOLS, clock, rupees } from "@/lib/agent/trace";
 
 export type Profile = { name: string; city: string; diet: string; allergens: string[]; defaultBudget: number };
 
 const transport = new DefaultChatTransport({ api: "/api/chat" });
-
-// Every finished tool call in the chat, oldest first
-function toolResults(messages: UIMessage[]) {
-  return messages
-    .flatMap((m) => m.parts)
-    .filter(isToolUIPart)
-    .filter((p) => p.state === "output-available")
-    .map((p) => ({ name: getToolName(p), output: p.output as Record<string, unknown> }));
-}
 
 type Props = { profile: Profile; initialCart: Cart; initialOrder?: LiveOrder; ideas: string[]; firstMessage?: string };
 
@@ -82,6 +74,12 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
     sendMessage({ text: text.trim(), metadata: spoken ? { spoken } : undefined });
   }
 
+  // "picked" marks a tap on a dish card, so an English dish name does not
+  // switch a Hindi chat to English
+  function pick(dish: Pick) {
+    sendMessage({ text: `${dish.name} from ${dish.restaurant}`, metadata: { picked: true } });
+  }
+
   // Answer in the way the user asked: read the reply aloud if they spoke
   const lastRead = useRef("");
   useEffect(() => {
@@ -89,7 +87,7 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
     if (status !== "ready" || reply?.role !== "assistant" || lastRead.current === reply.id) return;
     lastRead.current = reply.id;
     const question = messages.at(-2)?.metadata as { spoken?: boolean } | undefined;
-    if (question?.spoken && readReplies) readAloud(reply.parts.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
+    if (question?.spoken && readReplies) readAloud(textOf(reply));
   }, [messages, status, readReplies]);
 
   async function logOut() {
@@ -134,18 +132,20 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[1fr_22rem]">
         <main className="flex min-h-0 min-w-0 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto bg-linear-to-b from-cream to-mustard-pale/50">
             <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-6 px-5 py-8">
               {earlierOrder && <LiveOrderCard order={earlierOrder} onUpdate={setLatestOrder} />}
               {messages.length === 0 && !firstMessage && <Welcome name={profile.name} ideas={ideas} onPick={send} />}
               {messages.map((m) => (
-                <Message key={m.id} message={m} onOrderUpdate={setLatestOrder}>
-                  {confirmable && m === messages.at(-1) && (
-                    <PreviewCard preview={confirmable} secondYes={secondYes} onConfirm={() => send("Yes")} />
-                  )}
-                </Message>
+                <Message
+                  key={m.id}
+                  message={m}
+                  confirm={confirmable && m === messages.at(-1) ? { preview: confirmable, secondYes, onConfirm: () => send("Yes") } : undefined}
+                  onPick={!busy && m === messages.at(-1) ? pick : undefined}
+                  onOrderUpdate={setLatestOrder}
+                />
               ))}
-              {busy && <p className="animate-pulse text-muted">Genie is working on it</p>}
+              {busy && <Thinking />}
               {error && (
                 <div role="alert" className="rounded-xl bg-tomato/10 px-4 py-3 text-tomato-deep">
                   <p className="font-medium">{readable(error.message)}</p>
@@ -184,85 +184,6 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
           {cartPanel}
         </aside>
       </div>
-    </div>
-  );
-}
-
-function Welcome({ name, ideas, onPick }: { name: string; ideas: string[]; onPick: (text: string) => void }) {
-  return (
-    <div className="my-auto">
-      <h1 className="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">What are you in the mood for, {name.split(" ")[0]}?</h1>
-      <div className="mt-8 flex flex-col items-start gap-2">
-        {ideas.map((idea) => (
-          <button
-            key={idea}
-            onClick={() => onPick(idea)}
-            className="rounded-2xl rounded-br-sm bg-mustard-pale px-4 py-2.5 text-left font-medium hover:bg-mustard"
-          >
-            {idea}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Text, tool calls and the live order, in the order they happened
-function Message({
-  message,
-  onOrderUpdate,
-  children,
-}: {
-  message: UIMessage;
-  onOrderUpdate: (order: LiveOrder) => void;
-  children?: React.ReactNode;
-}) {
-  if (message.role === "user") {
-    return (
-      <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-slate-deep px-4 py-2.5 whitespace-pre-wrap text-milk">
-        {message.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}
-      </p>
-    );
-  }
-
-  const placed = toolResults([message]).findLast((r) => r.name === "place_order" && !r.output.error);
-
-  // Tool calls that follow each other share one box
-  const blocks: { key: number; text?: string; tools: UIMessage["parts"] }[] = [];
-  message.parts.forEach((p, key) => {
-    if (p.type === "text" && p.text.trim()) blocks.push({ key, text: p.text, tools: [] });
-    if (isToolUIPart(p)) {
-      const last = blocks.at(-1);
-      if (last && last.text === undefined) last.tools.push(p);
-      else blocks.push({ key, tools: [p] });
-    }
-  });
-
-  return (
-    <div className="space-y-4">
-      {blocks.map((b) =>
-        b.text !== undefined ? (
-          <div key={b.key} className="space-y-3 leading-relaxed [&_li]:mt-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
-            <Markdown allowedElements={["p", "strong", "em", "ul", "ol", "li", "br"]} unwrapDisallowed>
-              {b.text}
-            </Markdown>
-          </div>
-        ) : (
-          <div key={b.key} className="overflow-hidden rounded-xl border border-line bg-milk">
-            {b.tools.filter(isToolUIPart).map((p) => (
-              <ToolStep
-                key={p.toolCallId}
-                name={getToolName(p)}
-                input={p.input}
-                output={p.state === "output-available" ? p.output : undefined}
-                failed={p.state === "output-error" ? "This step failed" : undefined}
-              />
-            ))}
-          </div>
-        )
-      )}
-      {placed && <LiveOrderCard order={placed.output as unknown as LiveOrder} onUpdate={onOrderUpdate} />}
-      {children}
     </div>
   );
 }

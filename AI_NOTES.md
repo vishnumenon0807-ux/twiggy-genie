@@ -233,3 +233,7 @@ found while writing interview prep: concurrent signups with the same email gave 
   code accepted any message as the answer. The evals missed it because
   their customer only says "Yes". Fix: code checks for a clear yes
   (confirm.ts). A test that failed on the old code now passes.
+
+  - 23 Dec: I found the chat plain and the bill shown twice. Claude added
+  dish cards with a Choose button, Genie bubbles, a new start screen and
+  one bill card. Cards use the search results, not the model's text.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DietMark, Spice } from "@/components/dish-marks";
 import { rupees } from "@/lib/agent/trace";
 import type { getCart } from "@/lib/services/cart";
 
@@ -70,7 +71,9 @@ export function CartPanel({
               <Step label={`One more ${item.name}`} disabled={locked || item.quantity >= 50} onClick={() => setQuantity(item.dishId, item.quantity + 1)}>
                 +
               </Step>
-              <Spice level={item.spiceLevel} />
+              <span className="ml-auto">
+                <Spice level={item.spiceLevel} />
+              </span>
             </div>
           </li>
         ))}
@@ -106,35 +109,6 @@ function Step({ label, children, ...props }: { label: string; children: string; 
     >
       {children}
     </button>
-  );
-}
-
-const DIET = {
-  veg: { label: "Vegetarian", colour: "text-[#15803d]" },
-  egg: { label: "Contains egg", colour: "text-[#a16207]" },
-  nonveg: { label: "Non-vegetarian", colour: "text-tomato-deep" },
-};
-
-// The dot-in-a-square mark printed on food packets in India
-function DietMark({ type }: { type: keyof typeof DIET }) {
-  const { label, colour } = DIET[type];
-  return (
-    <span role="img" aria-label={label} title={label} className={`mt-1 flex size-4 shrink-0 items-center justify-center rounded-xs border-2 border-current ${colour}`}>
-      <span className="size-1.5 rounded-full bg-current" />
-    </span>
-  );
-}
-
-// Spice from 0 to 5, as filled dots
-function Spice({ level }: { level: number }) {
-  if (level === 0) return <span className="ml-auto text-sm text-muted">Not spicy</span>;
-  return (
-    <span role="img" aria-label={`Spice level ${level} of 5`} className="ml-auto flex items-center gap-1 text-sm text-muted">
-      <span className="mr-1">Spice</span>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <span key={n} className={`size-2 rounded-full ${n <= level ? "bg-tomato" : "bg-line"}`} />
-      ))}
-    </span>
   );
 }
 

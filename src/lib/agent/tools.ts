@@ -28,7 +28,7 @@ export function pendingPreview(history: UIMessage[]): { id: string; askedTwice: 
 const FOR_GENIE: Record<string, { description: string; input?: z.ZodObject }> = {
   preview_order: {
     description:
-      "Price the current cart. Nothing is ordered yet. Show the items, total, delivery time and address to the user, ask them to confirm, and stop.",
+      "Price the current cart. Nothing is ordered yet. The app shows the bill to the user as a card. Tell them the total in one sentence, ask them to confirm, and stop.",
   },
   place_order: {
     description:
@@ -70,7 +70,7 @@ export function genieTools(user: User, history: UIMessage[]): ToolSet {
         };
       }
       previewedThisTurn = true;
-      return { ...result, nextStep: "Show this to the user and ask them to confirm. When they say yes, call place_order." };
+      return { ...result, nextStep: "The app is showing this bill as a card, so do not list it again. Say the total and delivery time in one sentence and ask them to confirm. When they say yes, call place_order." };
     }
 
     if (name === "place_order") {
