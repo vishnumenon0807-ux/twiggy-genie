@@ -222,3 +222,8 @@ found while writing interview prep: concurrent signups with the same email gave 
   Request 34 failed again, so the prompt fix for price limits did not hold.
   Now code reads the limit from the user's message and a bill above it gets
   no confirmation id until the user accepts the price.
+
+  - 23 Dec: voice card on the landing page (Claude wrote it). Prompt fix:
+  reading the evals, I saw Genie say "the lowest-priced dessert is 180"
+  when every search was empty. It had made the price up. This fix is only
+  in the prompt, so tomorrow's clean run has to show whether it holds.
