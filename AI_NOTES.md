@@ -237,3 +237,7 @@ found while writing interview prep: concurrent signups with the same email gave 
   - 23 Dec: I found the chat plain and the bill shown twice. Claude added
   dish cards with a Choose button, Genie bubbles, a new start screen and
   one bill card. Cards use the search results, not the model's text.
+
+  - 23 Dec: I asked for a logo and a better top bar. Claude drew a genie
+  lamp with a serving dome as its lid, and gave the bar an awning edge
+  with my city, diet and allergies in it.

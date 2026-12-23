@@ -3,6 +3,7 @@ import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import Markdown from "react-markdown";
 import { DishPicks, namedDishes, type Pick } from "@/components/dish-picks";
 import { LiveOrderCard, type LiveOrder } from "@/components/live-order";
+import { LogoMark } from "@/components/logo";
 import { PreviewCard, type Preview } from "@/components/order-cards";
 import { ToolStep } from "@/components/tool-step";
 
@@ -24,11 +25,7 @@ export function GenieRow({ children }: { children: ReactNode }) {
   return (
     <div className="flex gap-3">
       <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-ember to-tomato-deep sm:flex" aria-hidden="true">
-        <svg viewBox="0 0 24 24" className="size-6">
-          <circle cx="12" cy="6.5" r="1.8" fill="#ffc94d" />
-          <path d="M4 17a8 8.5 0 0 1 16 0z" fill="#fffaf0" />
-          <rect x="2.5" y="17.5" width="19" height="2.2" rx="1.1" fill="#ffc94d" />
-        </svg>
+        <LogoMark className="size-7" />
       </span>
       <div className="min-w-0 flex-1 space-y-3">{children}</div>
     </div>

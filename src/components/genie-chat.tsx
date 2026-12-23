@@ -10,6 +10,7 @@ import type { Pick } from "@/components/dish-picks";
 import { LiveOrderCard, STATUS_TEXT, type LiveOrder } from "@/components/live-order";
 import { Message, textOf, Thinking, toolResults } from "@/components/message";
 import type { Preview } from "@/components/order-cards";
+import { TopBar } from "@/components/top-bar";
 import { readAloud } from "@/components/voice";
 import { Welcome } from "@/components/welcome";
 import { CART_TOOLS, clock, rupees } from "@/lib/agent/trace";
@@ -119,16 +120,7 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex items-center gap-4 bg-linear-to-r from-tomato via-tomato-deep to-slate-deep px-5 py-3 text-milk">
-        <span className="font-display text-xl font-bold whitespace-nowrap">Twiggy Genie</span>
-        <p className="ml-auto hidden truncate text-sm text-mustard-pale sm:block">
-          {profile.city}, {profile.diet}
-          {profile.allergens.length > 0 && `, no ${profile.allergens.join(", ").replaceAll("_", " ")}`}
-        </p>
-        <button onClick={logOut} className="ml-auto text-sm font-medium whitespace-nowrap hover:text-mustard sm:ml-0">
-          Log out
-        </button>
-      </header>
+      <TopBar {...profile} onLogOut={logOut} />
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[1fr_22rem]">
         <main className="flex min-h-0 min-w-0 flex-col">

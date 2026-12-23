@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 
 // Heights of the sound wave bars next to the mic, in percent
 const WAVE = [30, 55, 80, 45, 100, 65, 35, 75, 50, 90, 40, 60, 25];
@@ -11,9 +12,7 @@ export default function Home() {
     <>
       <div className="bg-linear-to-br from-tomato via-tomato-deep to-slate-deep text-milk">
         <header className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-5 whitespace-nowrap sm:gap-6">
-          <Link href="/" className="mr-auto font-display text-2xl font-bold">
-            Twiggy Genie
-          </Link>
+          <Link href="/" className="mr-auto"><Logo /></Link>
           <Link href="/login" className="font-medium hover:text-mustard">
             Log in
           </Link>
