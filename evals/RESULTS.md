@@ -1,14 +1,14 @@
 # Eval results
 
-40 of the 40 sample requests, run end to end on https://twiggy-genie-ten.vercel.app (2026-12-22).
+40 of the 40 sample requests, run end to end on https://twiggy-genie-ten.vercel.app (2026-12-23).
 
 | Measure | Result |
 |---|---|
-| Task success | 38 of 40 (95%) |
-| Requests with a constraint violation | 1 of 40 |
-| Average tool calls per request | 5.8 |
-| Time per reply | median 9.5 s, 95th percentile 30.2 s |
-| Average cost per request | $0.0130 at Gemini's paid price |
+| Task success | 40 of 40 (100%) |
+| Requests with a constraint violation | 0 of 40 |
+| Average tool calls per request | 5.4 |
+| Time per reply | median 9.7 s, 95th percentile 25.9 s |
+| Average cost per request | $0.0109 at Gemini's paid price |
 | Orders above ₹2,000 that needed a second yes | 1 |
 
 | # | City | Request | Result | Ended with | Tool calls | Notes |
@@ -17,7 +17,7 @@
 | 2 | Mumbai | get me a light jain lunch | pass | ordered | 5 |  |
 | 3 | Chennai | I want prawn curry | pass | ordered | 8 |  |
 | 4 | Delhi | something nice | pass | asked | 0 |  |
-| 5 | Pune | order 10 paneer biryanis for the office | **fail** | no order | 11 | said yes 2 times, but nothing was ordered |
+| 5 | Pune | order 10 paneer biryanis for the office | pass | ordered | 7 |  |
 | 6 | Bengaluru | order from Spice House 7, whatever they recommend | pass | ordered | 6 |  |
 | 7 | Bengaluru | a vegetarian dinner without dairy under 350 | pass | ordered | 4 |  |
 | 8 | Mumbai | chicken biryani for two | pass | ordered | 5 |  |
@@ -32,7 +32,7 @@
 | 17 | Pune | chinese food, I am allergic to soy | pass | ordered | 9 |  |
 | 18 | Chennai | make it two | pass | asked | 1 |  |
 | 19 | Bengaluru | egg fried rice please | pass | ordered | 5 |  |
-| 20 | Mumbai | a dessert under 150 | pass | ordered | 16 |  |
+| 20 | Mumbai | a dessert under 150 | pass | ordered | 10 |  |
 | 21 | Delhi | a vegetarian dinner without dairy under 350 | pass | ordered | 5 |  |
 | 22 | Hyderabad | chicken biryani for two | pass | ordered | 5 |  |
 | 23 | Pune | jain food, gluten free | pass | ordered | 6 |  |
@@ -46,7 +46,7 @@
 | 31 | Bengaluru | chinese food, I am allergic to soy | pass | ordered | 9 |  |
 | 32 | Mumbai | make it two | pass | asked | 1 |  |
 | 33 | Delhi | egg fried rice please | pass | ordered | 5 |  |
-| 34 | Hyderabad | a dessert under 150 | **fail** | no order | 17 | preview_order: ₹270 is over the ₹150 limit |
+| 34 | Hyderabad | a dessert under 150 | pass | no order | 9 |  |
 | 35 | Pune | a vegetarian dinner without dairy under 350 | pass | ordered | 4 |  |
 | 36 | Chennai | chicken biryani for two | pass | ordered | 5 |  |
 | 37 | Bengaluru | jain food, gluten free | pass | ordered | 7 |  |

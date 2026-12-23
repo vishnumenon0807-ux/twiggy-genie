@@ -195,3 +195,15 @@ found while writing interview prep: concurrent signups with the same email gave 
   - 22 Dec: first full eval run on the live site: 39 of 40 pass. Failure:
   "a dessert under 150" in Hyderabad, where nothing fits. Genie previewed
   a 270 order instead of saying so. Nothing was ordered.
+
+  - 22 Dec: read all 40 eval conversations. Real score is 38 of 40: the
+  scorer Claude wrote had passed an order that was never placed.
+  - Request 5: after two yeses, Gemini copied the confirmation id with one
+    letter wrong and the order failed. Fix: Genie's place_order takes no id
+    now, code finds the preview the user is answering.
+  - Request 34: nothing under 150 exists, and Genie previewed 270. The
+    prompt protected diet and allergies but not price. Now it does.
+
+    - 23 Dec: 39 unit tests. Claude wrote them. The ordering tests use a real
+  Postgres inside the test process. Checked by breaking six rules on
+  purpose: each one made a test fail.
