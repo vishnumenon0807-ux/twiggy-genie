@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart, type UIMessage } from "ai";
 import Markdown from "react-markdown";
 import { CartPanel, type Cart } from "@/components/cart-panel";
+import { Composer } from "@/components/composer";
 import { LiveOrderCard, STATUS_TEXT, type LiveOrder } from "@/components/live-order";
 import { PreviewCard, type Preview } from "@/components/order-cards";
 import { ToolStep } from "@/components/tool-step";
+import { readAloud } from "@/components/voice";
 import { CART_TOOLS, clock, rupees } from "@/lib/agent/trace";
 
 export type Profile = { name: string; city: string; diet: string; allergens: string[]; defaultBudget: number };
@@ -31,6 +33,7 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
   const [cart, setCart] = useState(initialCart);
   const [earlierOrder] = useState(initialOrder); // still on its way when the page opened
   const [latestOrder, setLatestOrder] = useState(initialOrder);
+  const [readReplies, setReadReplies] = useState(true); // only after a spoken message
   const [cartOpen, setCartOpen] = useState(false); // phones only
   const { messages, sendMessage, regenerate, status, error } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
@@ -71,11 +74,23 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
     if (allergyChanges > 0) router.refresh();
   }, [allergyChanges, router]);
 
-  function send(text: string) {
+  // "spoken" travels with the message, so the server knows that a yes came
+  // from the mic and refuses to place an order on it
+  function send(text: string, spoken = false) {
     if (busy || !text.trim()) return;
     setCartOpen(false);
-    sendMessage({ text: text.trim() });
+    sendMessage({ text: text.trim(), metadata: spoken ? { spoken } : undefined });
   }
+
+  // Answer in the way the user asked: read the reply aloud if they spoke
+  const lastRead = useRef("");
+  useEffect(() => {
+    const reply = messages.at(-1);
+    if (status !== "ready" || reply?.role !== "assistant" || lastRead.current === reply.id) return;
+    lastRead.current = reply.id;
+    const question = messages.at(-2)?.metadata as { spoken?: boolean } | undefined;
+    if (question?.spoken && readReplies) readAloud(reply.parts.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
+  }, [messages, status, readReplies]);
 
   async function logOut() {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -89,7 +104,8 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
   const lastReply = messages.at(-1)?.role === "assistant" ? toolResults(messages.slice(-1)) : [];
   const lastOrderStep = lastReply.findLast((r) => r.name === "preview_order" || r.name === "place_order");
   const secondYes = lastOrderStep?.output.error === "high_value_needs_confirmation";
-  const asking = lastOrderStep?.name === "preview_order" ? !lastOrderStep.output.error : secondYes || lastOrderStep?.output.error === "user_has_not_confirmed";
+  const waiting = secondYes || ["user_has_not_confirmed", "spoken_yes_not_enough"].includes(String(lastOrderStep?.output.error));
+  const asking = lastOrderStep?.name === "preview_order" ? !lastOrderStep.output.error : waiting;
   const confirmable = !busy && asking && lastPreview && cart.subtotal === lastPreview.total ? lastPreview : undefined;
 
   // Follow the conversation as it grows, and when the confirm button appears
@@ -160,7 +176,7 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
             </div>
           )}
 
-          <Composer busy={busy} onSend={send} />
+          <Composer busy={busy} onSend={send} readReplies={readReplies} onReadReplies={setReadReplies} />
         </main>
 
         <aside aria-label="Your cart" className="hidden min-h-0 flex-col border-l border-line bg-milk p-6 lg:flex">
@@ -248,41 +264,6 @@ function Message({
       {placed && <LiveOrderCard order={placed.output as unknown as LiveOrder} onUpdate={onOrderUpdate} />}
       {children}
     </div>
-  );
-}
-
-function Composer({ busy, onSend }: { busy: boolean; onSend: (text: string) => void }) {
-  const [text, setText] = useState("");
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (busy || !text.trim()) return;
-    onSend(text);
-    setText("");
-  }
-
-  return (
-    <form onSubmit={submit} className="border-t border-line py-4">
-      <div className="mx-auto flex max-w-2xl gap-2 px-5">
-        <label htmlFor="message" className="sr-only">
-          Message Genie
-        </label>
-        <input
-          id="message"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          autoComplete="off"
-          placeholder="Ask for food or a change"
-          className="min-w-0 flex-1 rounded-xl border border-line bg-milk px-4 py-3 placeholder:text-muted"
-        />
-        <button
-          disabled={busy || !text.trim()}
-          className="shrink-0 rounded-xl bg-linear-to-r from-tomato to-tomato-deep px-5 font-semibold text-milk hover:from-tomato-deep disabled:opacity-50"
-        >
-          Send
-        </button>
-      </div>
-    </form>
   );
 }
 
