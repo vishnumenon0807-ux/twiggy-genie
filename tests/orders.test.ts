@@ -109,9 +109,10 @@ describe("after ordering", () => {
 describe("Genie's ordering tools", () => {
   type Output = Record<string, unknown>;
 
-  // One turn: Genie calls these tools in order. Returns their outputs and
-  // adds the turn to the history, as the browser would.
+  // One turn: the user says yes, then Genie calls these tools in order.
+  // Returns their outputs and adds the turn to the history, as the browser would.
   async function turn(history: UIMessage[], ...names: string[]): Promise<Output[]> {
+    history.push({ id: `${history.length}`, role: "user", parts: [{ type: "text", text: "Yes" }] });
     const tools = genieTools(user, history);
     const outputs: Output[] = [];
     for (const name of names) {

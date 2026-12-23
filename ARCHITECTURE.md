@@ -163,7 +163,7 @@ The database has the last word too. `orders.preview_id` is unique, so even if tw
 
 The order service can check the id, but it can't tell whether a person has seen the bill. Genie can, because it knows the conversation. So `agent/tools.ts` adds four rules:
 
-1. **A preview can't be placed in the turn that made it.** You have to send a message in between.
+1. **A preview can't be placed in the turn that made it, and your answer has to be a clear yes.** `agent/confirm.ts` decides what a yes is, in English, Hindi and Hinglish. A question, a change or "show me the order" isn't one.
 2. **Above ₹2,000 you say yes twice.** The second yes counts only if an earlier turn really asked for it. The code reads that from the conversation, not from the model.
 3. **A spoken yes doesn't count.** Microphones mishear, and other people are in the room. You tap the button or type.
 4. **A bill above your price limit can't be confirmed.** If you typed "under 150" and the total is ₹184, Genie gets a refusal and no confirmation id. It has to find something cheaper or ask you about the price.
@@ -184,13 +184,19 @@ The next day it failed. Genie searched with the limit twice, found nothing, drop
 
 So `price-limit.ts` now reads the limit from your own words, in English, Hindi or Hinglish, and remembers it for the rest of that order. It goes up only if you name a higher price, or say yes to a price Genie has shown you. "You choose" isn't a yes. This is the clearest example I have of the idea at the top of this page.
 
+### The button that ordered too early
+
+The cart has a "Review order" button. It sends the word "Checkout" to Genie, which should show the bill. While trying the site I pressed it and got an order. A bill was already waiting, the model read "Checkout" as a yes, and at that point my code accepted any message as an answer.
+
+The evals had missed it, because their scripted customer only ever says "Yes". Now code checks that the message is a yes. If it isn't sure, the answer is no: that costs you one more tap, and a wrong yes costs you a meal you didn't want.
+
 ## Guardrails
 
 | Rule | Where it's checked |
 |---|---|
 | Never a dish with your allergen or outside your diet | `guardrails.ts`, called by search, menu, add to cart, and again at preview |
 | Nothing is ordered without a confirmed preview | `services/orders.ts` |
-| A yes must come after the bill, twice above ₹2,000 | `services/orders.ts` and `agent/tools.ts` |
+| A clear yes must come after the bill, twice above ₹2,000 | `services/orders.ts`, `agent/tools.ts` and `agent/confirm.ts` |
 | A price limit you typed isn't crossed without your agreement | `agent/price-limit.ts` and `agent/tools.ts` |
 | Food goes only to the address in your profile | `services/orders.ts`. No tool accepts an address |
 | Closed restaurants can't take orders | search, cart, preview, and again when placing |
@@ -371,7 +377,7 @@ The most useful thing I learned is to read the conversations. My first score was
 
 The scorer looks at tool results and orders. It can't tell whether a reply was clear or polite.
 
-**Tests.** [`tests/`](tests) covers diet and allergen rules, search on the real dataset, delivery time, order status, language detection, price limits, the eval scorer, and ordering. The ordering tests run the real migrations and services on a Postgres inside the test process, so CI needs no secrets. To see whether they were worth anything I broke six rules on purpose, one at a time. Each one made at least one test fail.
+**Tests.** [`tests/`](tests) covers diet and allergen rules, search on the real dataset, delivery time, order status, language detection, price limits, what counts as a yes, the eval scorer, and ordering. The ordering tests run the real migrations and services on a Postgres inside the test process, so CI needs no secrets. To see whether they were worth anything I broke six rules on purpose, one at a time. Each one made at least one test fail.
 
 **Every push** runs type checks, lint, tests and a build on GitHub Actions. The [Postman collection](postman/twiggy-genie.postman_collection.json) tests the live API.
 
@@ -393,6 +399,7 @@ I'd rather list these than have you find them.
 
 - **An MCP client can order without asking you**, as described above. The fix would be a confirmation page: `place_order` returns a link, and you approve there.
 - **Replies are slow when Genie needs several tools.** The median is about 6 seconds and the slowest take 15 or more. Fewer model calls per request would help the most.
+- **A yes in unusual words is refused.** Genie then asks again, and the confirm button always works.
 - **Price limits are read from common phrases** such as "under 300" or "300 se kam". An unusual way of saying it is left to the prompt.
 - **`/api/eval/token` has no rate limit.** The contest needs it open, but a real product wouldn't have it. Login has no rate limit either.
 - **Expired tokens and test users are never cleaned up.** Expired tokens don't work, but the rows stay.

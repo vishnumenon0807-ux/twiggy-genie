@@ -1,5 +1,6 @@
 import { tool, type ToolSet, type UIMessage } from "ai";
 import { z } from "zod";
+import { isYes } from "@/lib/agent/confirm";
 import { priceLimit } from "@/lib/agent/price-limit";
 import type { User } from "@/lib/auth";
 import { TOOLS, runTool, type ToolResult } from "@/lib/tools";
@@ -39,7 +40,7 @@ const FOR_GENIE: Record<string, { description: string; input?: z.ZodObject }> = 
 // The same tools the MCP server exposes, wrapped for the AI SDK, plus four
 // rules only our own agent can enforce because it knows what a "turn" is:
 //  1. A preview made in this turn cannot be placed in this turn. The user
-//     has to send a message in between.
+//     has to answer it first, and the answer has to be a clear yes.
 //  2. The second yes above ₹2,000 counts only if an earlier turn asked for it.
 //  3. A spoken yes does not count: the mic can mishear, and anyone in the
 //     room can say it. The user taps the button or types instead.
@@ -49,6 +50,7 @@ export function genieTools(user: User, history: UIMessage[]): ToolSet {
   const pending = pendingPreview(history);
   const latest = history.findLast((m) => m.role === "user");
   const spoken = (latest?.metadata as { spoken?: boolean } | undefined)?.spoken === true;
+  const saidYes = isYes(latest?.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ") ?? "");
   let previewedThisTurn = false;
 
   async function run(name: string, args: Record<string, unknown>): Promise<ToolResult> {
@@ -79,6 +81,14 @@ export function genieTools(user: User, history: UIMessage[]): ToolSet {
         };
       }
       if (!pending) return { error: "no_preview", message: "There is no preview to confirm. Call preview_order first." };
+
+      if (!saidYes) {
+        return {
+          error: "user_has_not_confirmed",
+          message:
+            "Not ordered. The user's last message is not a clear yes. If they want to see the order, call preview_order and show it. Otherwise answer them, then ask them to confirm.",
+        };
+      }
 
       if (spoken) {
         return {

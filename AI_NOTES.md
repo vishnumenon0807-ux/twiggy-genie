@@ -227,3 +227,9 @@ found while writing interview prep: concurrent signups with the same email gave 
   reading the evals, I saw Genie say "the lowest-priced dessert is 180"
   when every search was empty. It had made the price up. This fix is only
   in the prompt, so tomorrow's clean run has to show whether it holds.
+
+  - 23 Dec: I pressed Review order on the live site and it placed the order.
+  A bill was already waiting, Gemini read "Checkout" as a yes, and Claude's
+  code accepted any message as the answer. The evals missed it because
+  their customer only says "Yes". Fix: code checks for a clear yes
+  (confirm.ts). A test that failed on the old code now passes.
