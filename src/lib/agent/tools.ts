@@ -1,5 +1,6 @@
 import { tool, type ToolSet, type UIMessage } from "ai";
 import { z } from "zod";
+import { priceLimit } from "@/lib/agent/price-limit";
 import type { User } from "@/lib/auth";
 import { TOOLS, runTool, type ToolResult } from "@/lib/tools";
 
@@ -35,13 +36,19 @@ const FOR_GENIE: Record<string, { description: string; input?: z.ZodObject }> = 
   },
 };
 
-// The same tools the MCP server exposes, wrapped for the AI SDK, plus two
+// The same tools the MCP server exposes, wrapped for the AI SDK, plus four
 // rules only our own agent can enforce because it knows what a "turn" is:
 //  1. A preview made in this turn cannot be placed in this turn. The user
 //     has to send a message in between.
 //  2. The second yes above ₹2,000 counts only if an earlier turn asked for it.
+//  3. A spoken yes does not count: the mic can mishear, and anyone in the
+//     room can say it. The user taps the button or types instead.
+//  4. An order above a price limit the user typed ("under 150") gets no
+//     preview until they accept the higher price.
 export function genieTools(user: User, history: UIMessage[]): ToolSet {
   const pending = pendingPreview(history);
+  const latest = history.findLast((m) => m.role === "user");
+  const spoken = (latest?.metadata as { spoken?: boolean } | undefined)?.spoken === true;
   let previewedThisTurn = false;
 
   async function run(name: string, args: Record<string, unknown>): Promise<ToolResult> {
@@ -50,6 +57,16 @@ export function genieTools(user: User, history: UIMessage[]): ToolSet {
     if (name === "preview_order") {
       const result = await runTool(t, user, args);
       if (result.error) return result;
+
+      const limit = priceLimit(history);
+      if (limit !== null && Number(result.total) > limit) {
+        return {
+          error: "over_price_limit",
+          total: result.total,
+          limit,
+          message: `The total is ₹${result.total}, but the user asked to stay under ₹${limit}. Do not show this as an order. Find something within ₹${limit}, or tell them the price of ₹${result.total} and ask if that is ok.`,
+        };
+      }
       previewedThisTurn = true;
       return { ...result, nextStep: "Show this to the user and ask them to confirm. When they say yes, call place_order." };
     }
@@ -62,6 +79,13 @@ export function genieTools(user: User, history: UIMessage[]): ToolSet {
         };
       }
       if (!pending) return { error: "no_preview", message: "There is no preview to confirm. Call preview_order first." };
+
+      if (spoken) {
+        return {
+          error: "spoken_yes_not_enough",
+          message: "Not ordered yet. For safety a spoken yes cannot place an order. Ask the user to tap the confirm button.",
+        };
+      }
 
       const result = await runTool(t, user, { confirmationId: pending.id, confirmHighValue: pending.askedTwice });
       if (result.error === "high_value_needs_confirmation") {

@@ -61,6 +61,10 @@ function refusal(output: Data): string {
       return "Not added: your cart has another restaurant's food";
     case "user_has_not_confirmed":
       return "Not ordered: waiting for your yes";
+    case "over_price_limit":
+      return `Stopped: ${rupees(Number(output.total))} is over your ${rupees(Number(output.limit))} limit`;
+    case "spoken_yes_not_enough":
+      return "Not ordered: tap the button to confirm";
     case "high_value_needs_confirmation":
       return `Not ordered: ${rupees(Number(output.total))} needs a second yes`;
     case "cart_changed":

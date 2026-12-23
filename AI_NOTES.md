@@ -207,3 +207,8 @@ found while writing interview prep: concurrent signups with the same email gave 
     - 23 Dec: 39 unit tests. Claude wrote them. The ordering tests use a real
   Postgres inside the test process. Checked by breaking six rules on
   purpose: each one made a test fail.
+
+  - 23 Dec: voice ordering with the browser's own speech features, English
+  and Hindi. Claude wrote it and tested it with a fake microphone; I tested
+  it with my voice. The server refuses a spoken yes, because a mic can
+  mishear, so ordering always needs a tap or a typed yes.
