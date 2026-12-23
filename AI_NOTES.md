@@ -212,3 +212,13 @@ found while writing interview prep: concurrent signups with the same email gave 
   and Hindi. Claude wrote it and tested it with a fake microphone; I tested
   it with my voice. The server refuses a spoken yes, because a mic can
   mishear, so ordering always needs a tap or a typed yes.
+
+  - 23 Dec: second full eval run: 35 of 36 pass, 4 stopped with an error.
+  Request 34 failed again, so the prompt fix for price limits did not hold.
+  Now code reads the limit from the user's message and a bill above it gets
+  no confirmation id until the user accepts the price.
+
+  - 23 Dec: second full eval run: 35 of 36 pass, 4 stopped with an error.
+  Request 34 failed again, so the prompt fix for price limits did not hold.
+  Now code reads the limit from the user's message and a bill above it gets
+  no confirmation id until the user accepts the price.
