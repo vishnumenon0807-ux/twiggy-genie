@@ -5,7 +5,7 @@ import { chatUsage } from "@/db/schema";
 // Every chat message costs money at Gemini, so each day has two limits: one
 // per user, and one for the whole app, because anyone can make new accounts.
 export const USER_LIMIT = 50;
-export const APP_LIMIT = Number(process.env.CHAT_DAILY_LIMIT ?? 500);
+export const APP_LIMIT = Number(process.env.CHAT_DAILY_LIMIT ?? 1000);
 
 // A long conversation costs more, so its size is limited too
 const MAX_CHARACTERS = 200_000;

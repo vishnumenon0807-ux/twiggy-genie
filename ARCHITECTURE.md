@@ -401,7 +401,7 @@ I'd rather list these than have you find them.
 - **Replies are slow when Genie needs several tools.** The median is about 6 seconds and the slowest take 15 or more. Fewer model calls per request would help the most.
 - **A yes in unusual words is refused.** Genie then asks again, and the confirm button always works.
 - **Price limits are read from common phrases** such as "under 300" or "300 se kam". An unusual way of saying it is left to the prompt.
-- **The daily chat limits can be used against the app.** Someone with many accounts could use up all 500 messages and lock everyone out until midnight. I prefer that to them using up the whole Gemini credit.
+- **The daily chat limits can be used against the app.** Someone with many accounts could use up all 1,000 messages and lock everyone out until midnight. I prefer that to them using up the whole Gemini credit.
 - **`/api/eval/token` has no rate limit.** The contest needs it open, but a real product wouldn't have it. Login has no rate limit either.
 - **Expired tokens and test users are never cleaned up.** Expired tokens don't work, but the rows stay.
 - **Distances are measured from the city centre**, not from your address.

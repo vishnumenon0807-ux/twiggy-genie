@@ -194,7 +194,7 @@ The tests need no database and no keys. The ordering tests start a real Postgres
 - **Delivery time is an estimate:** the dish's cooking time, plus the distance at 20 km/h, plus 5 minutes for handover. Distance is measured from your city's centre, because I don't look up addresses on a map.
 - **There is no payment step.** Restaurants, riders and orders are simulated from the contest dataset.
 - **Voice works in Chrome, Edge and Safari.** Firefox has no speech recognition, so the mic is hidden there. Chrome sends the audio to Google to turn it into text. It doesn't go through my server.
-- **Chat has a daily limit:** 50 messages per user and 500 for the whole app, because each one costs money. The cart, orders and MCP server keep working after that.
+- **Chat has a daily limit:** 50 messages per user and 1,000 for the whole app, because each one costs money. The cart, orders and MCP server keep working after that.
 - **Genie runs on Gemini's rate limits.** If it says it's getting too many requests, wait a minute and try again.
 
 The things I'd fix next are at the end of [ARCHITECTURE.md](ARCHITECTURE.md#known-limits).
