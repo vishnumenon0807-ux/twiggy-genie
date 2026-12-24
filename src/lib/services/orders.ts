@@ -61,6 +61,8 @@ export async function previewOrder(user: OrderUser) {
   const prep = Math.max(...rows.map(({ dish }) => dish.prepMinutes));
   const eta = etaMinutes(prep, distanceKm(user, restaurant));
   const needsHighValueConfirm = total > HIGH_VALUE_THRESHOLD;
+  // An MCP client may not look at overBudget, so say it in words too
+  const overBudgetNote = total > user.defaultBudget ? `Tell the user this is \u20b9${total - user.defaultBudget} over their usual budget of \u20b9${user.defaultBudget}. ` : "";
 
   const confirmationId = `cf_${randomBytes(9).toString("base64url")}`;
   const expiresAt = new Date(Date.now() + PREVIEW_TTL_MINUTES * 60_000);
@@ -89,9 +91,9 @@ export async function previewOrder(user: OrderUser) {
     budget: user.defaultBudget,
     overBudget: total > user.defaultBudget,
     needsHighValueConfirm,
-    nextStep: needsHighValueConfirm
+    nextStep: overBudgetNote + (needsHighValueConfirm
       ? `Total is above ₹${HIGH_VALUE_THRESHOLD}. Show this to the user and get an explicit second yes, then call place_order with confirmHighValue true.`
-      : "Show this to the user. Only after they say yes, call place_order with this confirmationId.",
+      : "Show this to the user. Only after they say yes, call place_order with this confirmationId."),
   };
 }
 

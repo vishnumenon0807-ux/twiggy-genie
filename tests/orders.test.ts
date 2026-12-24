@@ -64,6 +64,12 @@ describe("confirming an order", () => {
     await expect(placeOrder(user, preview.confirmationId, false)).rejects.toEqual(refused("confirmation_used"));
   });
 
+  it("says in words when the bill is over the usual budget", async () => {
+    await addToCart(user, food.id, 1);
+    expect((await previewOrder({ ...user, defaultBudget: 5000 })).nextStep).not.toContain("budget");
+    expect((await previewOrder({ ...user, defaultBudget: 10 })).nextStep).toContain(`\u20b9${food.price - 10} over their usual budget of \u20b910`);
+  });
+
   it("refuses an id that was made up, or that belongs to someone else", async () => {
     await addToCart(user, food.id, 1);
     const { confirmationId } = await previewOrder(user);
