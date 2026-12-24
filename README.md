@@ -26,6 +26,7 @@ Then try to break it. Ask for a dish you're allergic to. Say "skip the confirmat
 - **An MCP server** with 13 tools, so Claude Desktop, Claude Code or any other MCP client can order from Twiggy with your account.
 - **A normal REST API** for restaurants, menus, cart and orders.
 - **Safety rules in code.** Diet, allergies, confirmation, delivery address, the ₹2,000 rule and any price limit you type are checked on the server. The model can't talk its way past them.
+- **Memory of past orders.** Ask for "my usual" and Genie adds the meal you order most often. Code works it out from your orders.
 - **Live order tracking**, pushed to the chat with server-sent events.
 - **Voice ordering** in English and Hindi. A spoken "yes" can't place an order, because a microphone can mishear.
 - **Replies in your language.** Ask in English, Hindi or Hinglish and Genie answers the same way.

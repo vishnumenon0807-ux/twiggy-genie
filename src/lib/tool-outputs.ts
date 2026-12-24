@@ -138,6 +138,9 @@ export const TOOL_OUTPUTS: Record<string, z.ZodObject> = {
   preview_order: preview,
   place_order: order,
   track_order: order,
-  list_orders: z.object({ orders: z.array(orderSummary) }),
+  list_orders: z.object({
+    usual: z.array(z.object({ restaurant: restaurantRef, timesOrdered: z.number().int(), items: order.shape.items })),
+    orders: z.array(order),
+  }),
   cancel_order: order,
 };

@@ -8,7 +8,7 @@ import { mealSlot } from "@/lib/agent/prompt";
 import { getUserFromHeaders } from "@/lib/auth";
 import { isFinished } from "@/lib/order-status";
 import { getCart } from "@/lib/services/cart";
-import { listOrders } from "@/lib/services/orders";
+import { listOrders, usualOrders } from "@/lib/services/orders";
 
 export const metadata: Metadata = { title: "Genie | Twiggy Genie" };
 
@@ -42,6 +42,8 @@ async function Genie({ searchParams }: Pick<PageProps<"/genie">, "searchParams">
 
   const [cart, orders] = await Promise.all([getCart(user), listOrders(user)]);
   const onItsWay = orders.find((o) => !isFinished(o.status)); // newest first
+  const usual = usualOrders(orders)[0]; // remembered from past orders
+  const ideas = IDEAS[mealSlot().meal];
 
   return (
     <GenieChat
@@ -49,7 +51,7 @@ async function Genie({ searchParams }: Pick<PageProps<"/genie">, "searchParams">
       initialCart={cart}
       // as JSON, so its dates are strings like the ones in later updates
       initialOrder={onItsWay && JSON.parse(JSON.stringify(onItsWay))}
-      ideas={IDEAS[mealSlot().meal]}
+      ideas={usual ? [`My usual from ${usual.restaurant.name}`, ...ideas.slice(0, 2)] : ideas}
       firstMessage={question || undefined}
     />
   );

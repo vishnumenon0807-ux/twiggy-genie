@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { cartItems, dishes, restaurants, orderPreviews, orders, orderItems, type OrderLine } from "@/db/schema";
@@ -209,7 +209,31 @@ export async function listOrders(user: { id: string }) {
     .where(eq(orders.userId, user.id))
     .orderBy(desc(orders.placedAt))
     .limit(20);
-  return rows.map((r) => describe(r.order, r.restaurantName));
+  if (rows.length === 0) return [];
+
+  const items = await db.select().from(orderItems).where(inArray(orderItems.orderId, rows.map((r) => r.order.id)));
+  return rows.map((r) => ({
+    ...describe(r.order, r.restaurantName),
+    items: items
+      .filter((i) => i.orderId === r.order.id)
+      .map((i) => ({ dishId: i.dishId, name: i.name, price: i.price, quantity: i.quantity })),
+  }));
+}
+
+type PastOrder = Awaited<ReturnType<typeof listOrders>>[number];
+
+// What "my usual" means: the same dishes in the same quantities, ordered most
+// often. On a tie the newest wins, because past orders come newest first.
+// Code counts, so Genie never has to guess from a restaurant and a total.
+export function usualOrders(past: PastOrder[]) {
+  const meals = new Map<string, { restaurant: PastOrder["restaurant"]; timesOrdered: number; items: PastOrder["items"] }>();
+  for (const { status, restaurant, items } of past) {
+    if (status === "CANCELLED") continue;
+    const key = items.map((i) => `${i.dishId} x${i.quantity}`).sort().join(", ");
+    const meal = meals.get(key) ?? { restaurant, timesOrdered: 0, items };
+    meals.set(key, { ...meal, timesOrdered: meal.timesOrdered + 1 });
+  }
+  return [...meals.values()].sort((a, b) => b.timesOrdered - a.timesOrdered);
 }
 
 export async function cancelOrder(user: { id: string }, orderId: string) {

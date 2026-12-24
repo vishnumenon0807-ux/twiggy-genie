@@ -260,3 +260,8 @@ found while writing interview prep: concurrent signups with the same email gave 
 
   - 24 Dec: in a Hindi reply Genie wrote the dish names in Hindi letters, so
   no cards showed. Claude found it on the live site. Fixed in the prompt.
+
+
+  - 25 Dec: Claude tested "order my usual" on the live site and Genie added a
+  dish I had never ordered. Past orders had no dish names in them, so it
+  guessed from the price. Now code works out the usual meal, with tests.

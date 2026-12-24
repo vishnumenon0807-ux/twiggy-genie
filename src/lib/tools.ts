@@ -5,7 +5,7 @@ import { searchSchema } from "@/lib/validation";
 import { searchRestaurants, getMenu } from "@/lib/services/restaurants";
 import { getCart, addToCart, setQuantity, removeFromCart, clearCart } from "@/lib/services/cart";
 import { addAllergies } from "@/lib/services/users";
-import { previewOrder, placeOrder, trackOrder, listOrders, cancelOrder } from "@/lib/services/orders";
+import { previewOrder, placeOrder, trackOrder, listOrders, usualOrders, cancelOrder } from "@/lib/services/orders";
 
 // Every tool is defined once here and used by both the MCP server (/mcp)
 // and the Genie agent. Each one only calls a service function, so the same
@@ -146,9 +146,12 @@ export const TOOLS: AppTool[] = [
   tool({
     name: "list_orders",
     title: "List recent orders",
-    description: "The user's 20 most recent orders, newest first. Useful for 'order my usual'.",
+    description: "The user's 20 most recent orders with their dishes, newest first. For 'my usual', read `usual`: the meals they order most often, first one first.",
     input: z.object({}),
-    run: async (user) => ({ orders: await listOrders(user) }),
+    run: async (user) => {
+      const past = await listOrders(user);
+      return { usual: usualOrders(past), orders: past };
+    },
   }),
   tool({
     name: "cancel_order",
