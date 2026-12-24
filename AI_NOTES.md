@@ -11,7 +11,7 @@
   - 9 restaurants are closed (is_open false), every 13th id.
   - README says spice_level is 1 to 5 but 430 dishes have 0.
     Treating 0 as not spicy, no 1-5 check on the column.
-  - intents 10 to 40 repeat the same 3 requests, so only 22 unique.
+  - intents 7 to 40 are 7 requests repeated across cities, so only 13 are different (corrected on 24 Dec, first counted as 22).
     Will run all 40 in the eval script.
   - "Spice House 7" in intent 6 doesn't exist.
 
@@ -246,3 +246,13 @@ found while writing interview prep: concurrent signups with the same email gave 
   since Postgres is enough at this size. Claude wrote daily chat limits
   (50 per user, 500 for the app), counted in one SQL statement so two
   messages at once cannot both take the last place.
+
+  - 24 Dec: final eval run on the finished code: 40 of 40 pass, no broken
+  rules, median 5.2 s, $0.010 per request. Two requests got no result the
+  first time and passed on a second run.
+
+
+  - 24 Dec: my screenshots showed Genie saying 37 min for a dish whose bill
+  said 57. Claude found it was reading out the restaurant's fastest dish
+  (23 of 73 times in the 23 Dec evals, which never checked this). Genie now
+  gets only the time of each dish.

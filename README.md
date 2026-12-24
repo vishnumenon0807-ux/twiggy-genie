@@ -121,16 +121,16 @@ npx newman run postman/twiggy-genie.postman_collection.json
 
 `npm run evals` takes the 40 sample requests from the contest dataset and runs each one on the live site with the real model. Every request gets a new user, and a scripted customer answers Genie until the order is placed. The result is then checked against the dataset files, not against my own API, so a bug in the API can't hide itself.
 
-| Measure | 22 December | 23 December |
-|---|---|---|
-| Requests that ran | 40 of 40 | 36 of 40 |
-| Task success | 38 of 40 (95%) | 35 of 36 (97%) |
-| Requests with a constraint violation | 1 | 1 |
-| Average tool calls per request | 5.8 | 5.2 |
-| Time per reply | median 9.5 s, 95th percentile 30.2 s | median 6.2 s, 95th percentile 15.4 s |
-| Average cost per request, at Gemini's paid price | $0.013 | $0.010 |
+| Measure | 22 December | 23 December | 24 December (final code) |
+|---|---|---|---|
+| Requests that ran | 40 of 40 | 36 of 40 | 40 of 40 |
+| Task success | 38 of 40 (95%) | 35 of 36 (97%) | 40 of 40 (100%) |
+| Requests with a constraint violation | 1 | 1 | 0 |
+| Average tool calls per request | 5.8 | 5.2 | 5.5 |
+| Time per reply | median 9.5 s, 95th percentile 30.2 s | median 6.2 s, 95th percentile 15.4 s | median 5.2 s, 95th percentile 13.2 s |
+| Average cost per request, at Gemini's paid price | $0.013 | $0.010 | $0.010 |
 
-On the 23rd, four requests stopped with a server or connection error before they finished, so they have no result.
+On the 23rd, four requests stopped with a server or connection error before they finished, so they have no result. On the 24th, two requests got no result the first time and passed on a second run of the same code. A full score does not mean Genie is perfect: the 40 requests are 13 different ones, most of them repeated across cities, and the scripted customer only ever answers a bill with "Yes".
 
 The failures were real, and each one moved a rule out of the model's hands:
 

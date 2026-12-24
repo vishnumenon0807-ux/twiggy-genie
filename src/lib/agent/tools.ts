@@ -104,7 +104,18 @@ export function genieTools(user: User, history: UIMessage[]): ToolSet {
       return result;
     }
 
-    return runTool(t, user, args);
+    const result = await runTool(t, user, args);
+    if (name === "search_restaurants" && Array.isArray(result.results)) {
+      // Each restaurant also carries the time of its fastest dish. Genie read
+      // that out for slower dishes, so it only gets the time of each dish.
+      const results = (result.results as Record<string, unknown>[]).map((r) => {
+        const copy = { ...r };
+        delete copy.etaMinutes;
+        return copy;
+      });
+      return { ...result, results };
+    }
+    return result;
   }
 
   return Object.fromEntries(
