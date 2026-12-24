@@ -2,6 +2,8 @@
 
 Food ordering by chat. You tell Genie what you feel like eating, it searches real menus, fills your cart, shows you the bill, and orders only after you say yes. It knows what you can't eat and never puts it in your cart.
 
+![Genie showing a bill and waiting for a yes](docs/genie.jpg)
+
 I built this for Round 2 of AccioJob's India AI Open (AI Engineer, Build level).
 
 - **Live site:** https://twiggy-genie-ten.vercel.app

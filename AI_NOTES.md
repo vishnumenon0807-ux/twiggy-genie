@@ -218,11 +218,6 @@ found while writing interview prep: concurrent signups with the same email gave 
   Now code reads the limit from the user's message and a bill above it gets
   no confirmation id until the user accepts the price.
 
-  - 23 Dec: second full eval run: 35 of 36 pass, 4 stopped with an error.
-  Request 34 failed again, so the prompt fix for price limits did not hold.
-  Now code reads the limit from the user's message and a bill above it gets
-  no confirmation id until the user accepts the price.
-
   - 23 Dec: voice card on the landing page (Claude wrote it). Prompt fix:
   reading the evals, I saw Genie say "the lowest-priced dessert is 180"
   when every search was empty. It had made the price up. This fix is only
@@ -244,15 +239,20 @@ found while writing interview prep: concurrent signups with the same email gave 
 
   - 23 Dec: I asked if we need Redis and rate limiting. We skipped Redis,
   since Postgres is enough at this size. Claude wrote daily chat limits
-  (50 per user, 500 for the app), counted in one SQL statement so two
+  (50 per user, 1,000 for the app), counted in one SQL statement so two
   messages at once cannot both take the last place.
 
-  - 24 Dec: final eval run on the finished code: 40 of 40 pass, no broken
+  - 24 Dec: third full eval run: 40 of 40 pass, no broken
   rules, median 5.2 s, $0.010 per request. Two requests got no result the
   first time and passed on a second run.
 
 
-  - 24 Dec: my screenshots showed Genie saying 37 min for a dish whose bill
+  - 24 Dec: in my screenshots Claude noticed Genie saying 37 min for a dish whose bill
   said 57. Claude found it was reading out the restaurant's fastest dish
   (23 of 73 times in the 23 Dec evals, which never checked this). Genie now
   gets only the time of each dish.
+
+
+  - 24 Dec: Claude used the live site and found two wrong prices. Genie read
+  out a restaurant's lowest price for another dish, and a card showed a
+  different dish with the same name. Fixed both, with tests.

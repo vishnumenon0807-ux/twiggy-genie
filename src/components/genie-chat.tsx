@@ -76,9 +76,10 @@ export function GenieChat({ profile, initialCart, initialOrder, ideas, firstMess
   }
 
   // "picked" marks a tap on a dish card, so an English dish name does not
-  // switch a Hindi chat to English
+  // switch a Hindi chat to English. The price tells apart two dishes with the
+  // same name.
   function pick(dish: Pick) {
-    sendMessage({ text: `${dish.name} from ${dish.restaurant}`, metadata: { picked: true } });
+    sendMessage({ text: `${dish.name} from ${dish.restaurant}, ${rupees(dish.price)}`, metadata: { picked: true } });
   }
 
   // Answer in the way the user asked: read the reply aloud if they spoke

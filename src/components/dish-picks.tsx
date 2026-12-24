@@ -5,19 +5,39 @@ type Dish = { id: string; name: string; price: number; vegType: VegType; spiceLe
 type Restaurant = { name: string; sampleDishes: Dish[] };
 export type Pick = Dish & { restaurant: string };
 
+// Is this name in the text? "Spice Point 5" must not match "Spice Point 50".
+function mentions(text: string, name: string): boolean {
+  const at = text.indexOf(name);
+  return at >= 0 && !/\d/.test(text[at + name.length] ?? "");
+}
+
 // The dishes Genie names in its reply, with their real details from the
 // search results. Names in the reply that no search returned get no card.
+// A restaurant can sell several dishes with the same name, so the line's
+// restaurant and price decide which one Genie means.
 export function namedDishes(reply: string, searches: Record<string, unknown>[]): Pick[] {
-  const picks = new Map<string, Pick>();
-  for (const { name, sampleDishes } of searches.flatMap((s) => (s.results ?? []) as Restaurant[])) {
-    for (const dish of sampleDishes) {
-      if (!reply.includes(dish.name)) continue;
-      // The same dish at two restaurants: prefer the restaurant Genie named
-      const known = picks.get(dish.name);
-      if (!known || (!reply.includes(known.restaurant) && reply.includes(name))) picks.set(dish.name, { ...dish, restaurant: name });
-    }
+  const lines = reply.split("\n");
+  const found = searches
+    .flatMap((s) => (s.results ?? []) as Restaurant[])
+    .flatMap((r) => r.sampleDishes.map((d) => ({ ...d, restaurant: r.name })))
+    .filter((d) => reply.includes(d.name))
+    .map((dish) => {
+      const line = lines.findIndex((l) => l.includes(dish.name) && mentions(l, dish.restaurant));
+      const score = line >= 0 ? 2 + Number(mentions(lines[line], rupees(dish.price))) : Number(mentions(reply, dish.restaurant));
+      return { dish, line, score };
+    })
+    // Best match first. For equal matches the longer name, so that "Rasmalai
+    // (Large)" is not also taken for a plain "Rasmalai".
+    .sort((a, b) => b.score - a.score || b.dish.name.length - a.dish.name.length);
+
+  const picks: typeof found = [];
+  for (const f of found) {
+    const covered = picks.some((p) => p.dish.name.startsWith(f.dish.name) && (f.line < 0 || p.line === f.line));
+    if (!covered) picks.push(f);
   }
-  return [...picks.values()].sort((a, b) => reply.indexOf(a.name) - reply.indexOf(b.name)).slice(0, 3);
+
+  const place = (f: (typeof found)[number]) => (f.line >= 0 ? reply.indexOf(lines[f.line]) : reply.indexOf(f.dish.name));
+  return picks.sort((a, b) => place(a) - place(b)).slice(0, 3).map((f) => f.dish);
 }
 
 export function DishPicks({ picks, onPick }: { picks: Pick[]; onPick?: (pick: Pick) => void }) {
@@ -39,7 +59,7 @@ export function DishPicks({ picks, onPick }: { picks: Pick[]; onPick?: (pick: Pi
             <div className="mt-auto pt-4">
               <button
                 onClick={() => onPick(p)}
-                aria-label={`Choose ${p.name} from ${p.restaurant}`}
+                aria-label={`Choose ${p.name} from ${p.restaurant}, ${rupees(p.price)}`}
                 className="w-full rounded-xl bg-mustard px-4 py-2 font-semibold hover:bg-mustard-pale"
               >
                 Choose

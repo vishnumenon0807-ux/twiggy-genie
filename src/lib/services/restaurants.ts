@@ -63,7 +63,14 @@ export function rankRestaurants(user: Shopper, rows: Restaurant[], allDishes: Di
     });
     if (matching.length === 0) continue;
 
-    const best = [...matching].sort((a, b) => b.rating - a.rating).slice(0, 3);
+    // Show the dishes that fit the chosen order: the cheapest ones when sorting
+    // by price, the quickest when sorting by time, otherwise the best rated
+    const byChoice = {
+      rating: (a: Dish, b: Dish) => b.rating - a.rating,
+      eta: (a: Dish, b: Dish) => a.prepMinutes - b.prepMinutes,
+      price: (a: Dish, b: Dish) => a.price - b.price,
+    }[f.sort];
+    const best = [...matching].sort(byChoice).slice(0, 3);
     results.push({
       id: r.id,
       name: r.name,

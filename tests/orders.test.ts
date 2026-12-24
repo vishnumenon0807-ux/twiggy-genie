@@ -148,12 +148,13 @@ describe("Genie's ordering tools", () => {
     expect(placed.error).toBe("no_preview");
   });
 
-  it("gives Genie the time of each dish, not the restaurant's fastest", async () => {
+  it("gives Genie the time and price of each dish, not the restaurant's best", async () => {
     const [found] = await turn([], "search_restaurants");
     const results = found.results as { sampleDishes: { etaMinutes: number }[] }[];
     expect(results.length).toBeGreaterThan(0);
     for (const r of results) {
       expect(r).not.toHaveProperty("etaMinutes");
+      expect(r).not.toHaveProperty("cheapestPrice");
       expect(r.sampleDishes[0].etaMinutes).toBeGreaterThan(0);
     }
   });

@@ -69,6 +69,10 @@ describe("search on the contest dataset", () => {
     const etas = results.map((r) => r.etaMinutes);
     expect(etas).toEqual([...etas].sort((a, b) => a - b));
   });
+
+  it("shows the cheapest dishes when sorting by price", () => {
+    for (const r of search({ sort: "price" })) expect(r.sampleDishes[0].price).toBe(r.cheapestPrice);
+  });
 });
 
 describe("delivery time", () => {
