@@ -256,3 +256,7 @@ found while writing interview prep: concurrent signups with the same email gave 
   - 24 Dec: Claude used the live site and found two wrong prices. Genie read
   out a restaurant's lowest price for another dish, and a card showed a
   different dish with the same name. Fixed both, with tests.
+
+
+  - 24 Dec: in a Hindi reply Genie wrote the dish names in Hindi letters, so
+  no cards showed. Claude found it on the live site. Fixed in the prompt.
