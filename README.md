@@ -36,7 +36,7 @@ Then try to break it. Ask for a dish you're allergic to. Say "skip the confirmat
 
 | Email | Password | Profile |
 |---|---|---|
-| `demo@twiggy.test` | `PUT-DEMO-PASSWORD-HERE` | Vegetarian, peanut allergy, Bengaluru |
+| `demo@twiggy.test` | `genie-demo-2026` | Vegetarian, peanut allergy, Bengaluru |
 
 Everyone who uses this account shares its cart, orders and 50 chat messages a day. For a clean start, sign up or [get a token](#get-a-token).
 
