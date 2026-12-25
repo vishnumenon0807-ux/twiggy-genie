@@ -398,7 +398,8 @@ The scorer looks at tool results and orders. It can't tell whether a reply was c
 I'd rather list these than have you find them.
 
 - **An MCP client can order without asking you**, as described above. The fix would be a confirmation page: `place_order` returns a link, and you approve there.
-- **Replies are slow when Genie needs several tools.** The median is about 5 seconds and the slowest take 13 or more. Fewer model calls per request would help the most.
+- **Replies are slow when Genie needs several tools.** The median is about 3 seconds and the slowest take 12 or more. Fewer model calls per request would help the most.
+- **A reply can still fail when Gemini is overloaded.** Genie tries the same step twice more, without running finished tools again. After that it asks you to try again in a minute.
 - **A yes in unusual words is refused.** Genie then asks again, and the confirm button always works.
 - **Price limits are read from common phrases** such as "under 300" or "300 se kam". An unusual way of saying it is left to the prompt.
 - **The daily chat limits can be used against the app.** Someone with many accounts could use up all 1,000 messages and lock everyone out until midnight. I prefer that to them using up the whole Gemini credit.

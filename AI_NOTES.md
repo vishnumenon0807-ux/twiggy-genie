@@ -265,3 +265,15 @@ found while writing interview prep: concurrent signups with the same email gave 
   - 25 Dec: Claude tested "order my usual" on the live site and Genie added a
   dish I had never ordered. Past orders had no dish names in them, so it
   guessed from the price. Now code works out the usual meal, with tests.
+
+
+  - 25 Dec: fourth full eval run: 40 of 40 pass, no broken rules, median
+  3.0 s, $0.010 per request. Two requests stopped with a server error the
+  first time and passed on a second run.
+
+
+  - 25 Dec: I sent Claude the Vercel log. Gemini was overloaded and stopped
+  halfway through a reply. It also called add_allergies, a tool that does
+  not exist, so an allergy might not be saved. Claude wrote three tests
+  that failed, then the fix. Genie now tries again, and code corrects the
+  tool name.
