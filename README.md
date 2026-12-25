@@ -32,6 +32,30 @@ Then try to break it. Ask for a dish you're allergic to. Say "skip the confirmat
 - **Replies in your language.** Ask in English, Hindi or Hinglish and Genie answers the same way.
 - **Suggestions by time of day.** Breakfast ideas in the morning, late night food at 1 am, all in Indian time.
 
+## Test login
+
+| Email | Password | Profile |
+|---|---|---|
+| `demo@twiggy.test` | `PUT-DEMO-PASSWORD-HERE` | Vegetarian, peanut allergy, Bengaluru |
+
+Everyone who uses this account shares its cart, orders and 50 chat messages a day. For a clean start, sign up or [get a token](#get-a-token).
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| M1 Auth and profile | Done |
+| M2 Commerce API and order simulator | Done |
+| M3 MCP server | Done, 13 tools |
+| M4 Genie agent | Done |
+| M5 Guardrails in code | Done |
+| M6 Evals | Done, all 40 requests |
+| G1 Streaming replies with a tool trace | Done |
+| G2 Memory of past orders ("my usual") | Done |
+| G3 Live order tracking (SSE) | Done |
+| Bonus: voice, Hinglish, suggestions by time of day | Done |
+| Bonus: group orders, suggestions by weather | Not built |
+
 ## Get a token
 
 The API, the MCP server and the chat all use the same bearer token. This creates a new user with the profile you send and returns their token:
@@ -160,7 +184,7 @@ cd twiggy-genie
 npm install
 ```
 
-Create `.env.local`:
+Copy [`.env.example`](.env.example) to `.env.local` and fill in these two:
 
 ```
 DATABASE_URL=your Neon connection string
