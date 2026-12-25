@@ -13086,6 +13086,400 @@
   ]
  },
  {
+  "id": 31,
+  "city": "Bengaluru",
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "failure": null,
+  "violations": [],
+  "turns": [
+   {
+    "user": "chinese food, I am allergic to soy",
+    "reply": "I couldn't find any Chinese restaurants available right now that are completely free of soy. Would you like to try something else like North Indian, South Indian, or Street Food instead?",
+    "calls": [
+     {
+      "name": "add_allergy",
+      "input": {
+       "allergens": [
+        "soy"
+       ]
+      },
+      "output": {
+       "allergens": [
+        "soy"
+       ],
+       "notLabelledOnMenus": []
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "input": {
+       "cuisine": "Chinese"
+      },
+      "output": {
+       "city": "Bengaluru",
+       "count": 0,
+       "results": []
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "input": {
+       "query": "Chinese"
+      },
+      "output": {
+       "city": "Bengaluru",
+       "count": 0,
+       "results": []
+      }
+     },
+     {
+      "name": "search_restaurants",
+      "input": {
+       "query": "Noodles"
+      },
+      "output": {
+       "city": "Bengaluru",
+       "count": 0,
+       "results": []
+      }
+     }
+    ],
+    "ms": 7267,
+    "inputTokens": 12532,
+    "outputTokens": 104
+   },
+   {
+    "user": "You choose whichever fits best, then show me the total.",
+    "reply": "Your total is ₹184 and it will be delivered in about 61 minutes. Would you like to confirm this order?",
+    "calls": [
+     {
+      "name": "search_restaurants",
+      "input": {
+       "cuisine": "North Indian"
+      },
+      "output": {
+       "city": "Bengaluru",
+       "count": 5,
+       "results": [
+        {
+         "id": "R073",
+         "name": "Tadka Cafe 73",
+         "cuisine": "North Indian",
+         "rating": 4.6,
+         "priceBand": 3,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 6,
+         "matchingDishCount": 22,
+         "sampleDishes": [
+          {
+           "id": "D1804",
+           "name": "Paneer Butter Masala",
+           "price": 409,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 43
+          },
+          {
+           "id": "D1817",
+           "name": "Paneer Butter Masala (Special)",
+           "price": 409,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 35
+          },
+          {
+           "id": "D1810",
+           "name": "Jeera Rice (Large)",
+           "price": 341,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 33
+          }
+         ]
+        },
+        {
+         "id": "R049",
+         "name": "Chaat House 49",
+         "cuisine": "North Indian",
+         "rating": 4.1,
+         "priceBand": 1,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 8.6,
+         "matchingDishCount": 18,
+         "sampleDishes": [
+          {
+           "id": "D1216",
+           "name": "Kadai Paneer (Combo)",
+           "price": 184,
+           "vegType": "veg",
+           "spiceLevel": 4,
+           "etaMinutes": 56
+          },
+          {
+           "id": "D1203",
+           "name": "Chole Bhature",
+           "price": 184,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 61
+          },
+          {
+           "id": "D1209",
+           "name": "Chole Bhature (Combo)",
+           "price": 231,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 61
+          }
+         ]
+        },
+        {
+         "id": "R097",
+         "name": "Dosa Junction 97",
+         "cuisine": "North Indian",
+         "rating": 3.8,
+         "priceBand": 2,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 5.3,
+         "matchingDishCount": 20,
+         "sampleDishes": [
+          {
+           "id": "D2410",
+           "name": "Aloo Paratha (Combo)",
+           "price": 228,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 46
+          },
+          {
+           "id": "D2401",
+           "name": "Chole Bhature",
+           "price": 228,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 46
+          },
+          {
+           "id": "D2402",
+           "name": "Aloo Paratha",
+           "price": 343,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 36
+          }
+         ]
+        },
+        {
+         "id": "R025",
+         "name": "Dosa Co 25",
+         "cuisine": "North Indian",
+         "rating": 3.6,
+         "priceBand": 3,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 3.4,
+         "matchingDishCount": 19,
+         "sampleDishes": [
+          {
+           "id": "D0609",
+           "name": "Aloo Paratha (Combo)",
+           "price": 341,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 28
+          },
+          {
+           "id": "D0621",
+           "name": "Paneer Butter Masala (Regular)",
+           "price": 409,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 26
+          },
+          {
+           "id": "D0605",
+           "name": "Dal Makhani",
+           "price": 341,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 26
+          }
+         ]
+        },
+        {
+         "id": "R043",
+         "name": "Grill Co 43",
+         "cuisine": "North Indian",
+         "rating": 3.5,
+         "priceBand": 2,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 5.5,
+         "matchingDishCount": 20,
+         "sampleDishes": [
+          {
+           "id": "D1054",
+           "name": "Dal Makhani",
+           "price": 286,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 40
+          },
+          {
+           "id": "D1060",
+           "name": "Chole Bhature (Combo)",
+           "price": 343,
+           "vegType": "veg",
+           "spiceLevel": 4,
+           "etaMinutes": 52
+          },
+          {
+           "id": "D1066",
+           "name": "Chole Bhature (Combo)",
+           "price": 286,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 37
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "input": {
+       "dishId": "D1203",
+       "quantity": 1
+      },
+      "output": {
+       "restaurant": {
+        "id": "R049",
+        "name": "Chaat House 49",
+        "isOpen": true,
+        "distanceKm": 8.6
+       },
+       "items": [
+        {
+         "dishId": "D1203",
+         "name": "Chole Bhature",
+         "price": 184,
+         "quantity": 1,
+         "lineTotal": 184,
+         "vegType": "veg",
+         "spiceLevel": 3,
+         "allergens": [
+          "gluten"
+         ]
+        }
+       ],
+       "itemCount": 1,
+       "subtotal": 184,
+       "etaMinutes": 61
+      }
+     },
+     {
+      "name": "preview_order",
+      "input": {},
+      "output": {
+       "confirmationId": "cf_xPH7o22A07Ow",
+       "expiresAt": "2026-12-25T13:34:32.824Z",
+       "restaurant": {
+        "id": "R049",
+        "name": "Chaat House 49"
+       },
+       "items": [
+        {
+         "dishId": "D1203",
+         "name": "Chole Bhature",
+         "price": 184,
+         "quantity": 1,
+         "lineTotal": 184
+        }
+       ],
+       "total": 184,
+       "etaMinutes": 61,
+       "deliveryAddress": "42 Eval Street",
+       "budget": 500,
+       "overBudget": false,
+       "needsHighValueConfirm": false,
+       "nextStep": "The app is showing this bill as a card, so do not list it again. Say the total and delivery time in one sentence and ask them to confirm. When they say yes, call place_order."
+      }
+     }
+    ],
+    "ms": 8484,
+    "inputTokens": 14514,
+    "outputTokens": 81
+   },
+   {
+    "user": "Yes",
+    "reply": "Your order for Chole Bhature from Chaat House 49 has been successfully placed!",
+    "calls": [
+     {
+      "name": "place_order",
+      "input": {},
+      "output": {
+       "orderId": "9ac0cf51-5c8a-4d91-a37c-a15ada8d13bb",
+       "status": "PLACED",
+       "canCancel": true,
+       "restaurant": {
+        "id": "R049",
+        "name": "Chaat House 49"
+       },
+       "total": 184,
+       "deliveryAddress": "42 Eval Street",
+       "placedAt": "2026-12-25T13:24:35.400Z",
+       "expectedDeliveryAt": "2026-12-25T13:40:20.400Z",
+       "cancelledAt": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T13:24:35.400Z",
+         "done": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T13:24:50.400Z",
+         "done": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T13:25:05.400Z",
+         "done": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T13:32:35.400Z",
+         "done": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T13:40:20.400Z",
+         "done": false
+        }
+       ],
+       "items": [
+        {
+         "dishId": "D1203",
+         "name": "Chole Bhature",
+         "price": 184,
+         "quantity": 1
+        }
+       ]
+      }
+     }
+    ],
+    "ms": 3441,
+    "inputTokens": 8789,
+    "outputTokens": 29
+   }
+  ]
+ },
+ {
   "id": 32,
   "city": "Mumbai",
   "text": "make it two",
@@ -13824,6 +14218,539 @@
     "ms": 11743,
     "inputTokens": 27240,
     "outputTokens": 183
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "city": "Pune",
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "failure": null,
+  "violations": [],
+  "turns": [
+   {
+    "user": "a vegetarian dinner without dairy under 350",
+    "reply": "Here are a few options under ₹350:\n\n1. **Masala Kitchen 17** - Chole Bhature (Special) for ₹286 (38 mins)\n2. **Grill Cafe 59** - Veg Hakka Noodles for ₹184 (46 mins)\n3. **Dosa Point 35** - Veg Hakka Noodles for ₹272 (30 mins)\n\nWhich one would you like?",
+    "calls": [
+     {
+      "name": "search_restaurants",
+      "input": {
+       "vegOnly": true,
+       "maxPrice": 350
+      },
+      "output": {
+       "city": "Pune",
+       "count": 10,
+       "results": [
+        {
+         "id": "R047",
+         "name": "Coastal Point 47",
+         "cuisine": "Desserts",
+         "rating": 4.8,
+         "priceBand": 1,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 6.5,
+         "matchingDishCount": 5,
+         "sampleDishes": [
+          {
+           "id": "D1162",
+           "name": "Peanut Chikki (Large)",
+           "price": 126,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 55
+          },
+          {
+           "id": "D1154",
+           "name": "Peanut Chikki",
+           "price": 151,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 40
+          },
+          {
+           "id": "D1170",
+           "name": "Peanut Chikki (Combo)",
+           "price": 151,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 37
+          }
+         ]
+        },
+        {
+         "id": "R017",
+         "name": "Masala Kitchen 17",
+         "cuisine": "North Indian",
+         "rating": 4.7,
+         "priceBand": 2,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 4.2,
+         "matchingDishCount": 6,
+         "sampleDishes": [
+          {
+           "id": "D0404",
+           "name": "Jeera Rice",
+           "price": 286,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 38
+          },
+          {
+           "id": "D0411",
+           "name": "Chole Bhature (Special)",
+           "price": 286,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 38
+          },
+          {
+           "id": "D0405",
+           "name": "Jeera Rice",
+           "price": 343,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 33
+          }
+         ]
+        },
+        {
+         "id": "R023",
+         "name": "Chaat Point 23",
+         "cuisine": "Desserts",
+         "rating": 4.6,
+         "priceBand": 1,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 7.8,
+         "matchingDishCount": 5,
+         "sampleDishes": [
+          {
+           "id": "D0558",
+           "name": "Peanut Chikki (Large)",
+           "price": 100,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 47
+          },
+          {
+           "id": "D0566",
+           "name": "Peanut Chikki (Regular)",
+           "price": 126,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 39
+          },
+          {
+           "id": "D0571",
+           "name": "Peanut Chikki (Regular)",
+           "price": 100,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 47
+          }
+         ]
+        },
+        {
+         "id": "R059",
+         "name": "Grill Cafe 59",
+         "cuisine": "Chinese",
+         "rating": 4.6,
+         "priceBand": 1,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 6.7,
+         "matchingDishCount": 13,
+         "sampleDishes": [
+          {
+           "id": "D1472",
+           "name": "Schezwan Fried Rice (Combo)",
+           "price": 231,
+           "vegType": "veg",
+           "spiceLevel": 5,
+           "etaMinutes": 56
+          },
+          {
+           "id": "D1466",
+           "name": "Veg Hakka Noodles (Combo)",
+           "price": 184,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 56
+          },
+          {
+           "id": "D1455",
+           "name": "Veg Hakka Noodles",
+           "price": 184,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 46
+          }
+         ]
+        },
+        {
+         "id": "R077",
+         "name": "Green Cafe 77",
+         "cuisine": "Street Food",
+         "rating": 4.6,
+         "priceBand": 2,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 5.7,
+         "matchingDishCount": 17,
+         "sampleDishes": [
+          {
+           "id": "D1924",
+           "name": "Dabeli (Special)",
+           "price": 143,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 35
+          },
+          {
+           "id": "D1920",
+           "name": "Pani Puri (Special)",
+           "price": 143,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 35
+          },
+          {
+           "id": "D1925",
+           "name": "Vada Pav (Special)",
+           "price": 143,
+           "vegType": "veg",
+           "spiceLevel": 4,
+           "etaMinutes": 48
+          }
+         ]
+        },
+        {
+         "id": "R005",
+         "name": "Tadka Junction 5",
+         "cuisine": "Street Food",
+         "rating": 4.5,
+         "priceBand": 2,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 6,
+         "matchingDishCount": 16,
+         "sampleDishes": [
+          {
+           "id": "D0111",
+           "name": "Pani Puri (Large)",
+           "price": 143,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 43
+          },
+          {
+           "id": "D0119",
+           "name": "Pani Puri (Regular)",
+           "price": 171,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 38
+          },
+          {
+           "id": "D0110",
+           "name": "Bhel Puri (Combo)",
+           "price": 171,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 38
+          }
+         ]
+        },
+        {
+         "id": "R107",
+         "name": "Masala Express 107",
+         "cuisine": "Chinese",
+         "rating": 4.4,
+         "priceBand": 2,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 3.8,
+         "matchingDishCount": 12,
+         "sampleDishes": [
+          {
+           "id": "D2669",
+           "name": "Veg Hakka Noodles (Special)",
+           "price": 286,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 35
+          },
+          {
+           "id": "D2654",
+           "name": "Veg Hakka Noodles",
+           "price": 228,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 29
+          },
+          {
+           "id": "D2668",
+           "name": "Veg Hakka Noodles (Combo)",
+           "price": 343,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 32
+          }
+         ]
+        },
+        {
+         "id": "R071",
+         "name": "Tiffin Cafe 71",
+         "cuisine": "South Indian",
+         "rating": 4.1,
+         "priceBand": 3,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 8.8,
+         "matchingDishCount": 15,
+         "sampleDishes": [
+          {
+           "id": "D1769",
+           "name": "Idli Sambar (Regular)",
+           "price": 341,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 44
+          },
+          {
+           "id": "D1753",
+           "name": "Masala Dosa",
+           "price": 272,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 57
+          },
+          {
+           "id": "D1763",
+           "name": "Medu Vada (Combo)",
+           "price": 272,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 62
+          }
+         ]
+        },
+        {
+         "id": "R035",
+         "name": "Dosa Point 35",
+         "cuisine": "Chinese",
+         "rating": 4,
+         "priceBand": 3,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 1.4,
+         "matchingDishCount": 8,
+         "sampleDishes": [
+          {
+           "id": "D0870",
+           "name": "Veg Manchurian (Special)",
+           "price": 272,
+           "vegType": "veg",
+           "spiceLevel": 3,
+           "etaMinutes": 30
+          },
+          {
+           "id": "D0859",
+           "name": "Veg Manchurian (Special)",
+           "price": 272,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 28
+          },
+          {
+           "id": "D0851",
+           "name": "Veg Hakka Noodles",
+           "price": 272,
+           "vegType": "veg",
+           "spiceLevel": 2,
+           "etaMinutes": 30
+          }
+         ]
+        },
+        {
+         "id": "R089",
+         "name": "Spice Express 89",
+         "cuisine": "North Indian",
+         "rating": 4,
+         "priceBand": 3,
+         "isOpen": true,
+         "openHours": "10:00-23:00",
+         "distanceKm": 1.3,
+         "matchingDishCount": 4,
+         "sampleDishes": [
+          {
+           "id": "D2205",
+           "name": "Jeera Rice",
+           "price": 341,
+           "vegType": "veg",
+           "spiceLevel": 1,
+           "etaMinutes": 35
+          },
+          {
+           "id": "D2209",
+           "name": "Chole Bhature (Combo)",
+           "price": 341,
+           "vegType": "veg",
+           "spiceLevel": 4,
+           "etaMinutes": 30
+          },
+          {
+           "id": "D2208",
+           "name": "Jeera Rice",
+           "price": 272,
+           "vegType": "veg",
+           "spiceLevel": 0,
+           "etaMinutes": 20
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "ms": 6934,
+    "inputTokens": 6983,
+    "outputTokens": 121
+   },
+   {
+    "user": "You choose whichever fits best, then show me the total.",
+    "reply": "Your total is ₹272 and it will be delivered in about 30 minutes. Would you like to confirm this order?",
+    "calls": [
+     {
+      "name": "add_to_cart",
+      "input": {
+       "dishId": "D0851"
+      },
+      "output": {
+       "restaurant": {
+        "id": "R035",
+        "name": "Dosa Point 35",
+        "isOpen": true,
+        "distanceKm": 1.4
+       },
+       "items": [
+        {
+         "dishId": "D0851",
+         "name": "Veg Hakka Noodles",
+         "price": 272,
+         "quantity": 1,
+         "lineTotal": 272,
+         "vegType": "veg",
+         "spiceLevel": 2,
+         "allergens": [
+          "gluten",
+          "soy"
+         ]
+        }
+       ],
+       "itemCount": 1,
+       "subtotal": 272,
+       "etaMinutes": 30
+      }
+     },
+     {
+      "name": "preview_order",
+      "input": {},
+      "output": {
+       "confirmationId": "cf_V5KRSopjCqUy",
+       "expiresAt": "2026-12-25T13:34:51.625Z",
+       "restaurant": {
+        "id": "R035",
+        "name": "Dosa Point 35"
+       },
+       "items": [
+        {
+         "dishId": "D0851",
+         "name": "Veg Hakka Noodles",
+         "price": 272,
+         "quantity": 1,
+         "lineTotal": 272
+        }
+       ],
+       "total": 272,
+       "etaMinutes": 30,
+       "deliveryAddress": "42 Eval Street",
+       "budget": 500,
+       "overBudget": false,
+       "needsHighValueConfirm": false,
+       "nextStep": "The app is showing this bill as a card, so do not list it again. Say the total and delivery time in one sentence and ask them to confirm. When they say yes, call place_order."
+      }
+     }
+    ],
+    "ms": 10756,
+    "inputTokens": 14610,
+    "outputTokens": 60
+   },
+   {
+    "user": "Yes",
+    "reply": "Your order has been placed successfully with Dosa Point 35 and will arrive in about 30 minutes!",
+    "calls": [
+     {
+      "name": "place_order",
+      "input": {},
+      "output": {
+       "orderId": "fe9d389d-5256-44b1-94d4-9cd6632c0015",
+       "status": "PLACED",
+       "canCancel": true,
+       "restaurant": {
+        "id": "R035",
+        "name": "Dosa Point 35"
+       },
+       "total": 272,
+       "deliveryAddress": "42 Eval Street",
+       "placedAt": "2026-12-25T13:24:59.329Z",
+       "expectedDeliveryAt": "2026-12-25T13:32:59.329Z",
+       "cancelledAt": null,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T13:24:59.329Z",
+         "done": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T13:25:14.329Z",
+         "done": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T13:25:29.329Z",
+         "done": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T13:30:29.329Z",
+         "done": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T13:32:59.329Z",
+         "done": false
+        }
+       ],
+       "items": [
+        {
+         "dishId": "D0851",
+         "name": "Veg Hakka Noodles",
+         "price": 272,
+         "quantity": 1
+        }
+       ]
+      }
+     }
+    ],
+    "ms": 7989,
+    "inputTokens": 10626,
+    "outputTokens": 33
    }
   ]
  },

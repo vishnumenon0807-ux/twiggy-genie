@@ -1,13 +1,13 @@
 # Eval results
 
-38 of the 40 sample requests, run end to end on https://twiggy-genie-ten.vercel.app (2026-12-25).
+40 of the 40 sample requests, run end to end on https://twiggy-genie-ten.vercel.app (2026-12-25).
 
 | Measure | Result |
 |---|---|
-| Task success | 38 of 38 (100%) |
-| Requests with a constraint violation | 0 of 38 |
+| Task success | 40 of 40 (100%) |
+| Requests with a constraint violation | 0 of 40 |
 | Average tool calls per request | 5.6 |
-| Time per reply | median 2.7 s, 95th percentile 11.8 s |
+| Time per reply | median 3.0 s, 95th percentile 11.8 s |
 | Average cost per request | $0.0103 at Gemini's paid price |
 | Orders above ₹2,000 that needed a second yes | 1 |
 
@@ -43,9 +43,11 @@
 | 28 | Hyderabad | a vegetarian dinner without dairy under 350 | pass | ordered | 5 |  |
 | 29 | Pune | chicken biryani for two | pass | ordered | 5 |  |
 | 30 | Chennai | jain food, gluten free | pass | ordered | 8 |  |
+| 31 | Bengaluru | chinese food, I am allergic to soy | pass | ordered | 8 |  |
 | 32 | Mumbai | make it two | pass | asked | 1 |  |
 | 33 | Delhi | egg fried rice please | pass | ordered | 5 |  |
 | 34 | Hyderabad | a dessert under 150 | pass | no order | 12 |  |
+| 35 | Pune | a vegetarian dinner without dairy under 350 | pass | ordered | 4 |  |
 | 36 | Chennai | chicken biryani for two | pass | ordered | 5 |  |
 | 37 | Bengaluru | jain food, gluten free | pass | ordered | 9 |  |
 | 38 | Mumbai | chinese food, I am allergic to soy | pass | ordered | 8 |  |
