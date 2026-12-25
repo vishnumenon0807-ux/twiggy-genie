@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       onError: (err) => {
         console.error("genie error", err); // full detail in the Vercel logs only
         const text = err instanceof Error ? err.message : String(err);
-        return /quota|rate limit|429|exhausted/i.test(text)
+        return /quota|rate limit|429|exhausted|high demand|credits/i.test(text)
           ? "Genie is getting too many requests right now. Please try again in a minute."
           : "Something went wrong. Please try again.";
       },

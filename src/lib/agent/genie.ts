@@ -22,5 +22,12 @@ export async function runGenie(user: User, messages: UIMessage[], model: Languag
     messages: await convertToModelMessages(history),
     tools: genieTools(user, history),
     stopWhen: isStepCount(MAX_STEPS),
+    // Gemini sometimes stops halfway because it is overloaded. Ask again from
+    // that step only: finished tools are not run twice.
+    streamRetries: 2,
+    // It also calls add_allergy by a name that does not exist, and then the
+    // allergy would not be saved. Any other wrong name stays an error.
+    repairToolCall: async ({ toolCall }) =>
+      ["add_allergies", "add_allergens"].includes(toolCall.toolName) ? { ...toolCall, toolName: "add_allergy" } : null,
   });
 }
